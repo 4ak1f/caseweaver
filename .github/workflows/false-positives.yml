@@ -21,6 +21,7 @@ jobs:
         run: |
           gh release download --repo NextronSystems/evtx-baseline --pattern '*.tgz' --dir "$RUNNER_TEMP/archives"
           ls -l "$RUNNER_TEMP/archives"
+          rm "$RUNNER_TEMP/archives/all-evtx.tgz"   # the other seven again in one file
           for a in "$RUNNER_TEMP"/archives/*.tgz; do
             name=$(basename "$a" .tgz)
             mkdir -p "$RUNNER_TEMP/logs/$name"

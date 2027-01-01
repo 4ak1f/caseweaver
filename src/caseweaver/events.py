@@ -32,6 +32,12 @@ class Event:
         return self.data.get(name, "")
 
 
+class Log(list[Event]):
+    """The events of one file. `damaged` means part of it could not be read and is missing."""
+
+    damaged = False
+
+
 def _text(value: Any) -> str:
     if value is None:
         return ""
@@ -72,10 +78,15 @@ def _from_json(doc: dict[str, Any], number: int) -> Event:
                 else:
                     data[key] = _text(value)
         created = (system.get("TimeCreated") or {}).get("#attributes", {})
+        provider = (system.get("Provider") or {}).get("#attributes", {}).get("Name")
+        if provider:
+            data.setdefault("Provider_Name", str(provider))
         return _normalise(Event(
             number, int(_text(system.get("EventID")) or 0), _text(created.get("SystemTime")),
             _text(system.get("Computer")), _text(system.get("Channel")), data))
     data = {k: _text(v) for k, v in doc.items()}
+    if data.get("SourceName"):  # what NXLog and Winlogbeat exports call the provider
+        data.setdefault("Provider_Name", data["SourceName"])
     return _normalise(Event(
         int(doc.get("RecordNumber") or number), int(doc.get("EventID") or 0),
         data.get("UtcTime") or data.get("TimeCreated") or data.get("@timestamp", ""),
@@ -83,8 +94,8 @@ def _from_json(doc: dict[str, Any], number: int) -> Event:
         data.get("Channel") or data.get("log_name", ""), data))
 
 
-def _from_evtx(raw: bytes) -> list[Event]:
-    events = []
+def _from_evtx(raw: bytes) -> Log:
+    events = Log()
     try:
         for record in PyEvtxParser(io.BytesIO(raw)).records_json():
             events.append(_from_json(json.loads(record["data"]), int(record["event_record_id"])))
@@ -93,7 +104,10 @@ def _from_evtx(raw: bytes) -> list[Event]:
     except EventError:
         raise
     except Exception as error:
-        raise EventError("not a readable EVTX file") from error
+        # One bad block must not hide everything before it: attackers and crashes both leave those.
+        if not events:
+            raise EventError("not a readable EVTX file") from error
+        events.damaged = True
     return events
 
 
@@ -118,6 +132,12 @@ def _from_xml(text: str) -> list[Event]:
             raise EventError("event without a System block")
         created = system.find(f"{NS}TimeCreated")
         data = {d.get("Name", ""): d.text or "" for d in node.iter(f"{NS}Data")}
+        # UserData, used by "log cleared" among others, nests named elements instead of Data tags.
+        for child in node.findall(f"{NS}UserData/*/*"):
+            data.setdefault(child.tag.rsplit("}", 1)[-1], child.text or "")
+        provider = system.find(f"{NS}Provider")
+        if provider is not None and provider.get("Name"):
+            data.setdefault("Provider_Name", provider.get("Name", ""))
         events.append(_normalise(Event(
             int(find(system, "EventRecordID") or 0), int(find(system, "EventID") or 0),
             created.get("SystemTime", "") if created is not None else "",
@@ -139,7 +159,8 @@ def _from_lines(text: str) -> list[Event]:
     return events
 
 
-def load(raw: bytes) -> list[Event]:
+def load(raw: bytes) -> Log:
+    events: list[Event]
     if raw.startswith(b"ElfFile"):
         events = _from_evtx(raw)
     else:
@@ -150,8 +171,10 @@ def load(raw: bytes) -> list[Event]:
         events = _from_lines(text) if text.lstrip().startswith("{") else _from_xml(text)
     if not events:
         raise EventError("no events found")
-    return sorted(events, key=lambda e: (e.time, e.record))
+    log = Log(sorted(events, key=lambda e: (e.time, e.record)))
+    log.damaged = getattr(events, "damaged", False)
+    return log
 
 
-def load_file(path: Path) -> list[Event]:
+def load_file(path: Path) -> Log:
     return load(path.read_bytes())

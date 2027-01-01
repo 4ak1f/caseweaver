@@ -30,6 +30,39 @@ SERVICES = {
     "Microsoft-Windows-Windows Defender/Operational": "windefend",
     "Microsoft-Windows-Bits-Client/Operational": "bits-client",
     "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational": "terminalservices-localsessionmanager",
+    "Microsoft-Windows-AppLocker/EXE and DLL": "applocker",
+    "Microsoft-Windows-AppLocker/MSI and Script": "applocker",
+    "Microsoft-Windows-AppLocker/Packaged app-Deployment": "applocker",
+    "Microsoft-Windows-AppLocker/Packaged app-Execution": "applocker",
+    "Microsoft-Windows-AppModel-Runtime/Admin": "appmodel-runtime",
+    "Microsoft-Windows-AppXDeploymentServer/Operational": "appxdeployment-server",
+    "Microsoft-Windows-AppxPackaging/Operational": "appxpackaging-om",
+    "Microsoft-Windows-CAPI2/Operational": "capi2",
+    "Microsoft-Windows-CertificateServicesClient-Lifecycle-System/Operational":
+        "certificateservicesclient-lifecycle-system",
+    "Microsoft-Windows-CodeIntegrity/Operational": "codeintegrity-operational",
+    "Microsoft-Windows-Diagnosis-Scripted/Operational": "diagnosis-scripted",
+    "Microsoft-Windows-DNS Client Events/Operational": "dns-client",
+    "DNS Server": "dns-server",
+    "Microsoft-Windows-DNS-Server/Analytical": "dns-server-analytic",
+    "Microsoft-Windows-DriverFrameworks-UserMode/Operational": "driver-framework",
+    "Microsoft-Windows-Windows Firewall With Advanced Security/Firewall": "firewall-as",
+    "Microsoft-IIS-Configuration/Operational": "iis-configuration",
+    "Microsoft-Windows-LDAP-Client/Debug": "ldap",
+    "Microsoft-Windows-LSA/Operational": "lsa-server",
+    "Microsoft-ServiceBus-Client/Operational": "microsoft-servicebus-client",
+    "Microsoft-ServiceBus-Client/Admin": "microsoft-servicebus-client",
+    "MSExchange Management": "msexchange-management",
+    "Microsoft-Windows-NTLM/Operational": "ntlm",
+    "OpenSSH/Operational": "openssh",
+    "Microsoft-Windows-PrintService/Admin": "printservice-admin",
+    "Microsoft-Windows-PrintService/Operational": "printservice-operational",
+    "Microsoft-Windows-Security-Mitigations/Kernel Mode": "security-mitigations",
+    "Microsoft-Windows-Security-Mitigations/User Mode": "security-mitigations",
+    "Microsoft-Windows-Shell-Core/Operational": "shell-core",
+    "Microsoft-Windows-SmbClient/Connectivity": "smbclient-connectivity",
+    "Microsoft-Windows-SmbClient/Security": "smbclient-security",
+    "Microsoft-Windows-SMBServer/Connectivity": "smbserver-connectivity",
 }
 
 
@@ -42,6 +75,7 @@ class Finding:
 class RuleSet:
     def __init__(self, documents: list[dict[str, Any]]):
         self.by_source: dict[tuple[str, str], list[Rule]] = defaultdict(list)
+        self._candidates: dict[tuple[tuple[str, str], str], list[Rule]] = {}
         self.loaded = 0
         self.skipped: list[tuple[str, str]] = []
         for doc in documents:
@@ -69,6 +103,13 @@ class RuleSet:
                 event.event_id, [])
         return sources
 
+    def _rules(self, source: tuple[str, str], event_id: str) -> list[Rule]:
+        found = self._candidates.get((source, event_id))
+        if found is None:
+            found = [r for r in self.by_source.get(source, ()) if r.event_ids is None or event_id in r.event_ids]
+            self._candidates[source, event_id] = found
+        return found
+
     def match(self, events: list[Event]) -> list[Finding]:
         found = []
         for event in events:
@@ -79,9 +120,13 @@ class RuleSet:
             original["EventID"] = str(event.event_id)
             original.setdefault("Channel", event.channel)
             original.setdefault("Computer", event.host)
+            # Windows names some fields with spaces ("New Value"); the rules write them without.
+            for name in [k for k in original if " " in k]:
+                original.setdefault(name.replace(" ", ""), original[name])
             lowered = {k: v.lower() for k, v in original.items()}
             for source in sources:
-                found += [Finding(r, event) for r in self.by_source.get(source, ()) if r.test(lowered, original)]
+                found += [Finding(r, event) for r in self._rules(source, original["EventID"])
+                          if r.test(lowered, original)]
         return found
 
 

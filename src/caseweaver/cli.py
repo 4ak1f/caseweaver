@@ -34,6 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, EventError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
+    if events.damaged:
+        print(f"warning: part of {args.events.name} is damaged; only {len(events)} events were read", file=sys.stderr)
     cases = build(events, bundled().match(events))
     text = "\n".join(render(_body(c) | {
         "title": c.title, "severity": c.severity, "status": "new", "start": c.start, "end": c.end,

@@ -1,6 +1,6 @@
 # CaseWeaver
 
-**Status:** v0.3.0, in active development.
+**Status:** v0.4.0, in active development.
 
 Drop in a Windows event log and CaseWeaver turns it into cases you can replay: which process started which,
 what each one did that a detection rule objects to, and how far along the attack got. It runs on your own
@@ -46,8 +46,8 @@ severity and up.
 
 | Data | Recordings with a finding | Finding with the correct ATT&CK label |
 |---|---|---|
-| [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES), 278 files | 184 (66%) | 114 of 261 tactics (44%) |
-| [Security-Datasets](https://github.com/OTRF/Security-Datasets) Windows atomic, 108 files | 93 (86%) | 60 of 108 techniques (56%) |
+| [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES), 278 files | 202 (73%) | 119 of 261 tactics (46%) |
+| [Security-Datasets](https://github.com/OTRF/Security-Datasets) Windows atomic, 108 files | 99 (92%) | 60 of 108 techniques (56%) |
 
 Version 0.1.0, with five hand-written rules, flagged 26 of the 278 files.
 
@@ -56,7 +56,10 @@ Read these with care:
 - **False positives have not been measured.** I had no labelled set of ordinary Windows activity. The second
   column counts any finding, right or wrong.
 - The sets are not unseen. SigmaHQ rule authors test against public samples like these.
-- I fixed a wildcard bug in the evaluator and matched ATT&CK's renamed tactics after looking at these results.
+- I fixed several bugs after looking at misses in these sets.
+
+Four more public collections, a before and after, and a file-by-file comparison with Zircolite are in
+[docs/RESULTS.md](docs/RESULTS.md).
 
 ## Limitations
 

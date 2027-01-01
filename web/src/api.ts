@@ -18,7 +18,7 @@ export interface Case extends Omit<Summary, "findings"> {
 export interface Mute { id: number; rule_id: string; image: string; title: string }
 
 export const STATUS: Record<Status, string> = {
-  new: "New", investigating: "Investigating", true_positive: "True positive", false_positive: "False positive",
+  new: "Not reviewed", investigating: "Investigating", true_positive: "True positive", false_positive: "False positive",
 };
 export const RANK: Record<Level, number> = { low: 1, medium: 2, high: 3, critical: 4 };
 export const basename = (path: string) => path.split(/[\\/]/).pop() || "unknown";

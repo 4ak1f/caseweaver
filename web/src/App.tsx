@@ -57,8 +57,11 @@ export function App() {
       setBusy(`Reading ${file.name}. A large log can take a minute.`);
       const body = new FormData();
       body.append("file", file);
-      await call<{ cases: number }>("/api/imports", "POST", body).then(
-        (r) => { if (!r.cases) failed.push(`${file.name}: nothing matched a rule.`); },
+      await call<{ cases: number; events: number; damaged: boolean }>("/api/imports", "POST", body).then(
+        (r) => {
+          if (r.damaged) failed.push(`${file.name}: part of the file is damaged, so only ${r.events} events were read.`);
+          if (!r.cases) failed.push(`${file.name}: nothing matched a rule.`);
+        },
         (e: Error) => failed.push(e.message),
       );
     }
@@ -86,7 +89,7 @@ export function App() {
       onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false); }}
       onDrop={(e) => { e.preventDefault(); setDragging(false); void upload([...e.dataTransfer.files]); }}>
-      <nav className="bar">
+      <header className="bar">
         <h1>Case<span>Weaver</span></h1>
         {mutes.length > 0 && (
           <details className="mutes">
@@ -108,15 +111,17 @@ export function App() {
           </button>
         )}
         <button className="go" onClick={add}>Add event log</button>
-      </nav>
+      </header>
       <input ref={picker} type="file" multiple hidden accept=".evtx,.xml,.json,.jsonl"
         onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
 
       {!empty && cases && (
-        <ul className="spools" aria-label="Cases">
+        <nav aria-label="Cases">
+        <ul className="spools">
           {cases.map((c) => (
             <li key={c.id}>
-              <button className={`${c.severity} ${c.status}`} aria-current={c.id === key} onClick={() => setSelected(c.id)}>
+              <button title={c.title} ref={c.id === key ? (node) => node?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
+                className={`${c.severity} ${c.status}`} aria-current={c.id === key} onClick={() => setSelected(c.id)}>
                 <span>{c.title}</span>
                 <small>{c.host}, {c.findings} finding{c.findings === 1 ? "" : "s"}{c.status !== "new" && `, ${STATUS[c.status].toLowerCase()}`}</small>
                 {c.id === key && <motion.i layoutId="spool" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
@@ -124,6 +129,7 @@ export function App() {
             </li>
           ))}
         </ul>
+        </nav>
       )}
 
       <AnimatePresence>
@@ -135,7 +141,12 @@ export function App() {
       </AnimatePresence>
       <main>
         {busy && <p className="notice" role="status">{busy}</p>}
-        {problem && <p className="notice error" role="alert">{problem}</p>}
+        {problem && (
+          <div className="notice error" role="alert">
+            <span>{problem}</span>
+            <button onClick={() => setProblem("")}>Dismiss</button>
+          </div>
+        )}
         {empty ? (
           <section className="empty">
             <h2>Find the thread through an attack</h2>

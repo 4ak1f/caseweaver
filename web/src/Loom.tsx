@@ -75,6 +75,7 @@ export function Loom({ processes, findings, tactics, selected, open }: {
         <input type="range" min={0} max={width} value={reached} aria-label="Replay position"
           onChange={(e) => { stop(); shuttle.set(Number(e.target.value)); }} />
         <motion.output>{label}</motion.output>
+        <p className="keys">Click a knot for its evidence. Drag across the threads to move through time. Space replays, J and K change case.</p>
       </div>
       <div className="frame" ref={frame} onScroll={look}>
         <svg width={width} height={total} role="group" aria-label="Process threads"
@@ -118,6 +119,7 @@ export function Loom({ processes, findings, tactics, selected, open }: {
                 onPointerDown={(e: React.PointerEvent) => e.stopPropagation()}
                 onClick={() => open(k.findings)}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(k.findings); } }}>
+                <rect className="hit" x={-15} y={-15} width={30} height={30} />
                 <rect x={-size / 2} y={-size / 2} width={size} height={size} />
                 {k.findings.length > 1 && <text transform="rotate(-45)" dy="3.5">{k.findings.length}</text>}
               </motion.g>

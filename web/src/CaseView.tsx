@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { basename, call, STATUS, type Case, type Finding, type Status } from "./api";
 import { Loom } from "./Loom";
 
@@ -7,7 +7,7 @@ const TACTICS = ["reconnaissance", "resource-development", "initial-access", "ex
   "privilege-escalation", "stealth", "defense-impairment", "credential-access", "discovery", "lateral-movement",
   "collection", "command-and-control", "exfiltration", "impact"];
 const KEYS: Record<string, Status> = { t: "true_positive", i: "investigating", f: "false_positive" };
-const VERDICTS: Status[] = ["investigating", "true_positive", "false_positive"];
+const VERDICTS: Status[] = ["new", "investigating", "true_positive", "false_positive"];
 const DETAIL = ["CommandLine", "TargetObject", "TargetImage", "ImageLoaded", "TargetFilename", "ScriptBlockText",
   "Payload", "DestinationIp", "QueryName", "ServiceFileName", "ObjectName"];
 const detail = (f: Finding) => DETAIL.map((k) => f.data[k]).find(Boolean) ?? "";
@@ -62,11 +62,12 @@ export function CaseView({ case: c, run }: { case: Case; run: Run }) {
             <button key={status} role="radio" aria-checked={c.status === status} className={status} onClick={() => decide(status)}>
               {c.status === status && <motion.i layoutId="verdict" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
               <span>{STATUS[status]}</span>
-              <kbd>{Object.keys(KEYS).find((k) => KEYS[k] === status)!.toUpperCase()}</kbd>
+              {status !== "new" && <kbd>{Object.keys(KEYS).find((k) => KEYS[k] === status)!.toUpperCase()}</kbd>}
             </button>
           ))}
         </div>
-        <input value={note} maxLength={2000} placeholder="Why? Add a note, then choose" aria-label="Note" onChange={(e) => setNote(e.target.value)} />
+        <input value={note} maxLength={2000} placeholder="Why? Add a note, then choose or press Enter" aria-label="Note" onChange={(e) => setNote(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && note.trim()) decide(c.status); }} />
         <a href={`/api/cases/${c.id}/report.md`} download>Download the report</a>
         {c.history.length > 0 && (
           <ol className="history">
@@ -107,6 +108,13 @@ function Pull({ findings, processes, run, close }: { findings: Finding[]; proces
   const [at, setAt] = useState(0);
   const f = findings[Math.min(at, findings.length - 1)];
   const process = processes.find((p) => p.id === f.process && p.id !== "unrecorded");
+  // Keyboard users land on the sheet when it opens and return to where they were when it closes.
+  const shut = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    shut.current?.focus({ preventScroll: true });
+    return () => before?.focus({ preventScroll: true });
+  }, []);
   const mute = (image: string) =>
     void run(async () => { await call("/api/mutes", "POST", { rule: f.rule, image, title: f.title }); close(); });
   return (
@@ -115,7 +123,7 @@ function Pull({ findings, processes, run, close }: { findings: Finding[]; proces
       <div className="in">
         <div className="top">
           <h4>{f.title}</h4>
-          <button className="close" onClick={close}>Close</button>
+          <button ref={shut} className="close" onClick={close}>Close</button>
         </div>
         {findings.length > 1 && (
           <div className="many" role="tablist" aria-label="Findings in this knot">

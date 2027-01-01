@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -6,7 +7,7 @@ from fastapi.testclient import TestClient
 from caseweaver.api import DEMO, create_app
 from caseweaver.case import build
 from caseweaver.cli import main
-from caseweaver.detect import bundled
+from caseweaver.detect import SERVICES, bundled
 from caseweaver.events import EventError, load
 from caseweaver.sigma import Unsupported, compile_rule
 
@@ -99,3 +100,29 @@ def test_command_line_exit_codes(tmp_path: Path, capsys):
     assert main(["scan", str(DEMO), "-o", str(tmp_path / "r.md")]) == 1
     assert main(["scan", str(tmp_path / "missing.xml")]) == 2
     capsys.readouterr()
+
+
+@pytest.mark.parametrize("raw", [
+    json.dumps({"Event": {"System": {"EventID": 1102, "Channel": "Security", "Computer": "H",
+                                     "Provider": {"#attributes": {"Name": "Microsoft-Windows-Eventlog"}}},
+                          "UserData": {"LogFileCleared": {"SubjectUserName": "a"}}}}),
+    '<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System>'
+    '<Provider Name="Microsoft-Windows-Eventlog"/><EventID>1102</EventID><Channel>Security</Channel>'
+    '<Computer>H</Computer></System><UserData><LogFileCleared><SubjectUserName>a</SubjectUserName>'
+    '</LogFileCleared></UserData></Event>',
+])
+def test_rules_that_check_the_provider_can_match(raw: str) -> None:
+    events = load(raw.encode())
+    assert events[0].data["SubjectUserName"] == "a"
+    assert "Security Eventlog Cleared" in {f.rule.title for f in bundled().match(events)}
+
+
+def test_every_event_channel_the_rules_use_is_wired_up() -> None:
+    wanted = {service for category, service in bundled().by_source if service}
+    assert wanted - set(SERVICES.values()) == set()
+
+
+def test_field_names_with_spaces_still_match() -> None:
+    line = json.dumps({"EventID": 5007, "Channel": "Microsoft-Windows-Windows Defender/Operational",
+                       "New Value": "HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Exclusions\\Paths\\C:\\x"})
+    assert "Windows Defender Exclusions Added" in {f.rule.title for f in bundled().match(load(line.encode()))}

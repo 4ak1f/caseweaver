@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- Fixed: rules that check the event provider never matched; 27 rule channels were not connected; field names with
+  spaces did not match; one damaged block rejected a whole file.
+- About four times faster on large logs.
+- Needle-and-thread pointer. A "not reviewed" verdict, dismissable messages, larger knot targets, focus handling,
+  and fixes from an accessibility audit.
+- Results on six public collections and a comparison with Zircolite in docs/RESULTS.md.
+
 ## 0.3.0
 
 - New interface built around the loom: threads, knots, a stage card and a replay shuttle. It replaces the

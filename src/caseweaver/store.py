@@ -82,7 +82,7 @@ class Store:
                        (key, name[:200], len(events), len(cases)))
             db.executemany("INSERT OR IGNORE INTO cases (id, import_id, body) VALUES (?, ?, ?)",
                            [(c.id, key, json.dumps(_body(c))) for c in cases])
-        return {"id": key, "events": len(events), "cases": len(cases)}
+        return {"id": key, "events": len(events), "cases": len(cases), "damaged": events.damaged}
 
     def _view(self, row: sqlite3.Row, mutes: set[tuple[str, str]]) -> dict[str, Any] | None:
         """A stored case with muted findings removed and its score worked out again."""

@@ -165,23 +165,50 @@ def _field_test(key: str, raw: Any) -> Test:
     return test
 
 
+# Most rules can only ever match a few event ids. Each test carries that set (None: any id), so an
+# event is only shown to rules that could match it.
+Ids = frozenset[str] | None
+
+
+def _ids(test: Test) -> Ids:
+    return getattr(test, "ids", None)
+
+
+def _limit(test: Test, ids: Ids) -> Test:
+    test.ids = ids  # type: ignore[attr-defined]
+    return test
+
+
+def _needs_all(tests: list[Test]) -> Ids:
+    known = [i for i in map(_ids, tests) if i is not None]
+    return frozenset.intersection(*known) if known else None
+
+
+def _needs_any(tests: list[Test]) -> Ids:
+    known = [_ids(t) for t in tests]
+    return None if any(i is None for i in known) else frozenset().union(*(i for i in known if i is not None))
+
+
 def _search(body: Any) -> Test:
     if isinstance(body, dict):
         tests = [_field_test(k, v) for k, v in body.items()]
-        return lambda low, orig: all(t(low, orig) for t in tests)
+        for test, (key, value) in zip(tests, body.items(), strict=True):
+            if key == "EventID":
+                _limit(test, frozenset(str(v) for v in (value if isinstance(value, list) else [value])))
+        return _limit(lambda low, orig: all(t(low, orig) for t in tests), _needs_all(tests))
     if isinstance(body, list):
         if all(isinstance(item, dict) for item in body):
             options = [_search(item) for item in body]
         else:
             options = [_field_test("|contains", item) for item in body]
-        return lambda low, orig: any(o(low, orig) for o in options)
+        return _limit(lambda low, orig: any(o(low, orig) for o in options), _needs_any(options))
     return _field_test("|contains", body)
 
 
 def _join(left: Test, right: Test, every: bool) -> Test:
     if every:
-        return lambda low, orig: left(low, orig) and right(low, orig)
-    return lambda low, orig: left(low, orig) or right(low, orig)
+        return _limit(lambda low, orig: left(low, orig) and right(low, orig), _needs_all([left, right]))
+    return _limit(lambda low, orig: left(low, orig) or right(low, orig), _needs_any([left, right]))
 
 
 def _condition(text: str, searches: dict[str, Test]) -> Test:
@@ -229,7 +256,8 @@ def _condition(text: str, searches: dict[str, Test]) -> Test:
             if not chosen:
                 raise Unsupported(f"nothing matches {pattern}")
             every = all if token == "all" else any
-            return lambda low, orig: every(t(low, orig) for t in chosen)
+            ids = _needs_all(chosen) if token == "all" else _needs_any(chosen)
+            return _limit(lambda low, orig: every(t(low, orig) for t in chosen), ids)
         if token not in searches:
             raise Unsupported(f"condition uses {token!r}")
         return searches[token]
@@ -250,6 +278,7 @@ class Rule:
     tags: tuple[str, ...]
     logsource: tuple[str, str]  # (category, service)
     test: Test
+    event_ids: Ids = None
 
     @property
     def techniques(self) -> list[str]:
@@ -275,6 +304,7 @@ def compile_rule(doc: dict[str, Any]) -> Rule:
             str(doc.get("description", "")), str(doc.get("author", "")), tuple(doc.get("tags") or ()),
             (str(source.get("category", "")), str(source.get("service", ""))),
             lambda low, orig: any(t(low, orig) for t in tests),
+            _needs_any(tests),
         )
     except Unsupported:
         raise

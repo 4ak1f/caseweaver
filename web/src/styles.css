@@ -3,8 +3,8 @@
   color-scheme: light dark;
   --cloth: light-dark(#e9edf6, #131c66); --deep: light-dark(#dbe1f0, #0d1450); --sheet: light-dark(#ffffff, #1b2680);
   --ink: light-dark(#121a5e, #eef1ff); --soft: light-dark(#4b548c, #aab4ee); --rule: light-dark(rgb(18 26 94 / 18%), rgb(238 241 255 / 18%));
-  --thread: light-dark(#121a5e, #eef1ff); --red: light-dark(#e0361b, #ff6a45); --on-red: light-dark(#ffffff, #220600);
-  --critical: light-dark(#c8104e, #ff4f88); --high: light-dark(#e0361b, #ff6a45); --medium: light-dark(#a86b00, #ffc93c); --low: light-dark(#0a7c74, #6fe3d2);
+  --thread: light-dark(#121a5e, #eef1ff); --red: light-dark(#c92a11, #ff6a45); --on-red: light-dark(#ffffff, #220600);
+  --critical: light-dark(#c8104e, #ff4f88); --high: light-dark(#c92a11, #ff6a45); --medium: light-dark(#a86b00, #ffc93c); --low: light-dark(#0a7c74, #6fe3d2);
   --wide: "Anybody Variable", system-ui, sans-serif;
   --mono: "Martian Mono Variable", ui-monospace, monospace;
 }
@@ -76,10 +76,10 @@ output { font: 600 20px var(--mono); min-width: 8ch; text-align: right; }
 .woven .thread.hot path { stroke: var(--thread); filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.25)); }
 .name { fill: var(--ink); font: 600 11px var(--mono); paint-order: stroke; stroke: var(--deep); stroke-width: 5px; pointer-events: none; }
 .knot { cursor: pointer; outline: none; }
-.knot rect { stroke: var(--deep); stroke-width: 3; }
-.knot.low rect { fill: var(--low); } .knot.medium rect { fill: var(--medium); } .knot.high rect { fill: var(--high); } .knot.critical rect { fill: var(--critical); }
+.knot rect:not(.hit) { stroke: var(--deep); stroke-width: 3; }
+.knot.low rect:not(.hit) { fill: var(--low); } .knot.medium rect:not(.hit) { fill: var(--medium); } .knot.high rect:not(.hit) { fill: var(--high); } .knot.critical rect:not(.hit) { fill: var(--critical); }
 .knot text { fill: var(--deep); font: 700 10px var(--mono); text-anchor: middle; }
-.knot.picked rect, .knot:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+.knot.picked rect:not(.hit), .knot:focus-visible rect:not(.hit) { stroke: var(--ink); stroke-width: 4; }
 .card line { stroke: var(--rule); }
 .card rect { fill: var(--ink); }
 .card text { fill: var(--soft); font-size: 13px; text-anchor: end; paint-order: stroke; stroke: var(--deep); stroke-width: 6px; }
@@ -148,3 +148,18 @@ pre { font: 400 12px/20px var(--mono); white-space: pre-wrap; overflow-wrap: any
   .pull { max-height: 78vh; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* The needle */
+.needle { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; overflow: visible; }
+.needle.away { opacity: 0; }
+.tail { fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; }
+.steel { fill: var(--ink); stroke: var(--cloth); stroke-width: 1.2; transition: transform 140ms, fill 140ms; }
+.steel ellipse { fill: var(--cloth); stroke: none; }
+.ready .steel { fill: var(--medium); stroke: #0d1450; stroke-width: 1.8; transform: scale(1.18); }
+.down .steel { transform: translate(-1px, 3px) scale(0.92); }
+:root.needled, :root.needled * { cursor: none !important; }
+:root.needled :is(input, textarea, pre, code, dd) { cursor: auto !important; }
+:root.needled input[type="range"] { cursor: ew-resize !important; }
+.knot .hit { fill: transparent; stroke: none; }
+.keys { width: 100%; font-size: 13px; color: var(--soft); }
+.notice { display: flex; gap: 16px; align-items: center; justify-content: space-between; }

@@ -53,7 +53,7 @@ Version 0.1.0, with five hand-written rules, flagged 26 of the 278 files.
 
 Read these with care:
 
-- **This table does not measure false positives** (see [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md)). The second
+- **This table does not measure false positives.** That is measured separately, below. The second
   column counts any finding, right or wrong.
 - The sets are not unseen. SigmaHQ rule authors test against public samples like these.
 - I fixed several bugs after looking at misses in these sets.
@@ -64,7 +64,13 @@ Four more public collections, a before and after, and a file-by-file comparison 
 ## Tested on
 
 2,812 public log files holding 1.1 million events, each in its own process: 2,660 read, 152 refused with a
-reason, no crash or hang. The method, what it turned up and every source are in
+reason, no crash or hang.
+
+False alarms, on 6.6 million events from clean Windows machines
+([evtx-baseline](https://github.com/NextronSystems/evtx-baseline)): 0 critical and 1,239 high findings, which
+is 1.9 high findings for every 10,000 events. One Windows Server image produced 1,032 of them.
+
+The method, what it turned up and every source are in
 [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md).
 
 ## Limitations

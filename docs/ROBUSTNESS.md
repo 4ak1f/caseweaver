@@ -79,7 +79,50 @@ the slowest case opened in 0.7 s and nothing was wider than the screen.
 
 Measured on GitHub by the **False positives** workflow (`scripts/benign.py`) on
 [NextronSystems/evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0), logs from clean
-Windows installations with ordinary software use.
+Windows installations with ordinary software use. Every finding there is a false alarm, or at least something an analyst would have to
+dismiss.
+
+| Machine | Files | Events | critical | high | medium | low |
+|---|---|---|---|---|---|---|
+| win10-client | 352 | 784,156 | 0 | 19 | 263 | 139 |
+| win11-client | 355 | 1,758,102 | 0 | 55 | 536 | 272 |
+| win11-client-2023 | 381 | 1,794,003 | 0 | 77 | 3,032 | 690 |
+| win2022-0-20348-azure | 355 | 1,450,883 | 0 | 1,032 | 5,147 | 175 |
+| win2022-ad | 337 | 451,934 | 0 | 35 | 627 | 110 |
+| win2022-evtx | 330 | 242,133 | 0 | 5 | 5 | 64 |
+| win7-x86 | 129 | 130,028 | 0 | 16 | 474 | 54 |
+| All | 2239 | 6,611,239 | 0 | 1,239 | 10,084 | 1,504 |
+
+High and critical findings per 10,000 events: 1.87. Unreadable records: 0. Damaged files: 1.
+
+The noisiest rules:
+
+| Rule | Level | Findings |
+|---|---|---|
+| Potential Credential Dumping Activity Via LSASS | medium | 6,135 |
+| EVTX Created In Uncommon Location | medium | 2,153 |
+| Removal of Potential COM Hijacking Registry Keys | medium | 1,438 |
+| Windows Shell/Scripting Application File Write to Suspicious Folder | high | 991 |
+| Potential Raspberry Robin Registry Set Internet Settings ZoneMap | low | 420 |
+| Modification of IE Registry Settings | low | 231 |
+| Browser Execution In Headless Mode | low | 212 |
+| Stop Windows Service Via Net.EXE | low | 134 |
+| Potential Defense Evasion Via Raw Disk Access By Uncommon Tools | low | 98 |
+| Share And Session Enumeration Using Net.EXE | low | 88 |
+| Suspicious Windows Service Tampering | high | 88 |
+| Windows Firewall Settings Have Been Changed | low | 83 |
+| SCM Database Privileged Operation | medium | 78 |
+| Potential Persistence Via Custom Protocol Handler | medium | 58 |
+| Non Interactive PowerShell Process Spawned | low | 58 |
+| RunMRU Registry Key Deletion - Registry | high | 53 |
+| Hidden Executable In NTFS Alternate Data Stream | medium | 47 |
+| HackTool - SysmonEnte Execution | high | 33 |
+| Important Windows Event Auditing Disabled | high | 31 |
+| CodeIntegrity - Unmet Signing Level Requirements By File Under Validation | low | 27 |
+
+No critical finding fired. The noise comes from a few SigmaHQ rules, on a Sysmon configuration that records far
+more than a production one would (the baseline's README gives it). Muting a rule for one program is what the app
+offers for this. One log file in the download is damaged and was read as far as possible.
 
 ## Still not handled
 

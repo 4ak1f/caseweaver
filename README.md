@@ -1,12 +1,12 @@
 # CaseWeaver
 
-**Status:** v0.2.0, in active development.
+**Status:** v0.3.0, in active development.
 
 Drop in a Windows event log and CaseWeaver turns it into cases you can replay: which process started which,
 what each one did that a detection rule objects to, and how far along the attack got. It runs on your own
 machine and sends nothing anywhere.
 
-![A case: attack stages, process tree and replay](docs/case.png)
+![A case woven as one thread for each process, with a knot wherever a rule fired](docs/case.png)
 
 ![The same case part way through the replay](docs/replay.png)
 
@@ -27,7 +27,7 @@ wevtutil epl Microsoft-Windows-Sysmon/Operational sysmon.evtx
 wevtutil epl Security security.evtx
 ```
 
-Sysmon gives the richest process tree. Security and PowerShell logs also work.
+Sysmon gives the richest picture of processes. Security and PowerShell logs also work.
 
 ## What it does
 
@@ -35,7 +35,8 @@ Sysmon gives the richest process tree. Security and PowerShell logs also work.
 - Runs about 2,800 Windows detection rules from [SigmaHQ](https://github.com/SigmaHQ/sigma) with its own
   rule evaluator. A rule that needs an unsupported feature is left out, never half-applied.
 - Groups findings into one case for each process tree, ranked by how severe and how varied they are.
-- Replays a case on the tree and along the ATT&CK stages.
+- Draws a case as a loom: one thread for each process, a knot wherever a rule fired, and the ATT&CK stages
+  punched underneath. Replay it, or drag across it to move through time.
 - Records verdicts and notes, mutes noisy rules (for one program or everywhere) and exports a Markdown report.
 
 ## Measured results

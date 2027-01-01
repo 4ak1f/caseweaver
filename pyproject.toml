@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "caseweaver"
-version = "0.2.0"
+version = "0.3.0"
 description = "Turn Windows event logs into explained, replayable incident cases"
 readme = "README.md"
 license = "MIT"

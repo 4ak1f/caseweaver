@@ -1,10 +1,8 @@
-import { Search, Upload, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { call, RANK, STATUS, type Case, type Mute, type Summary } from "./api";
+import { call, STATUS, type Case, type Mute, type Summary } from "./api";
 import { CaseView } from "./CaseView";
-import { ThemeSwitch } from "./theme";
-import { Weave } from "./Weave";
+import { Cloth } from "./Cloth";
 
 export function App() {
   const [cases, setCases] = useState<Summary[] | null>(null);
@@ -14,9 +12,11 @@ export function App() {
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [find, setFind] = useState("");
+  const [theme, setTheme] = useState(() => {
+    try { const saved = localStorage.getItem("caseweaver-theme"); if (saved === "light" || saved === "dark") return saved; } catch { /* not kept */ }
+    return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
   const picker = useRef<HTMLInputElement>(null);
-  const search = useRef<HTMLInputElement>(null);
   const [version, setVersion] = useState(0);
 
   const refresh = useCallback(async () => {
@@ -45,11 +45,10 @@ export function App() {
   // Keep the case on screen when muting changes where it sorts.
   useEffect(() => { if (key && key !== selected) setSelected(key); }, [key, selected]);
 
-  // The room warms with the severity of the case in hand, and cools once it is closed.
-  const closed = current?.status === "false_positive" || current?.status === "true_positive";
   useEffect(() => {
-    document.documentElement.style.setProperty("--heat", String(!current ? 0.4 : closed ? 0.1 : RANK[current.severity] / 4));
-  }, [current, closed]);
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("caseweaver-theme", theme); } catch { /* not kept */ }
+  }, [theme]);
 
   async function upload(files: File[]) {
     setProblem("");
@@ -68,15 +67,12 @@ export function App() {
     setProblem(failed.join(" "));
   }
 
-  const shown = (cases ?? []).filter((c) => `${c.title} ${c.host} ${c.source}`.toLowerCase().includes(find.trim().toLowerCase()));
-
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("input, textarea")) return;
-      if (e.key === "/") { e.preventDefault(); search.current?.focus(); }
-      else if ((e.key === "j" || e.key === "k") && shown.length) {
-        const i = shown.findIndex((c) => c.id === key) + (e.key === "j" ? 1 : -1);
-        setSelected(shown[Math.min(shown.length - 1, Math.max(0, i))].id);
+      if ((e.key === "j" || e.key === "k") && cases?.length) {
+        const i = cases.findIndex((c) => c.id === key) + (e.key === "j" ? 1 : -1);
+        setSelected(cases[Math.min(cases.length - 1, Math.max(0, i))].id);
       }
     };
     window.addEventListener("keydown", press);
@@ -84,63 +80,56 @@ export function App() {
   });
 
   const empty = cases !== null && !cases.length;
+  const add = () => picker.current?.click();
   return (
-    <div className={empty ? "app bare" : "app"}
+    <div className="app"
       onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false); }}
       onDrop={(e) => { e.preventDefault(); setDragging(false); void upload([...e.dataTransfer.files]); }}>
-      <aside>
-        <div className="brand"><h1>CaseWeaver</h1><ThemeSwitch /></div>
-        {!empty && cases && (
-          <>
-            <label className="find">
-              <Search size={16} aria-hidden="true" />
-              <input ref={search} type="search" placeholder="Case, machine or file" aria-label="Find a case" value={find}
-                onChange={(e) => setFind(e.target.value)} />
-            </label>
-            <ul className="cases" aria-label="Cases">
-              {shown.map((c) => (
-                <motion.li key={c.id} layout="position">
-                  <button className={`${c.severity} ${c.status}`} aria-current={c.id === key} onClick={() => setSelected(c.id)}>
-                    {c.id === key && <motion.i layoutId="here" className="glide" />}
-                    <span className="name">{c.title}</span>
-                    <small>{c.host}, {c.findings} finding{c.findings === 1 ? "" : "s"}. {STATUS[c.status]}</small>
-                  </button>
-                </motion.li>
+      <nav className="bar">
+        <h1>Case<span>Weaver</span></h1>
+        {mutes.length > 0 && (
+          <details className="mutes">
+            <summary>{mutes.length} muted rule{mutes.length === 1 ? "" : "s"}</summary>
+            <ul>
+              {mutes.map((m) => (
+                <li key={m.id}>
+                  <span>{m.title}, {m.image || "everywhere"}</span>
+                  <button aria-label={`Unmute ${m.title}`} onClick={() => void run(() => call(`/api/mutes/${m.id}`, "DELETE"))}>Unmute</button>
+                </li>
               ))}
-              {!shown.length && <li className="soft">No case matches</li>}
             </ul>
-            {mutes.length > 0 && (
-              <details className="mutes">
-                <summary>{mutes.length} muted rule{mutes.length === 1 ? "" : "s"}</summary>
-                <ul>
-                  {mutes.map((m) => (
-                    <li key={m.id}>
-                      <span>{m.title}<small>{m.image || "everywhere"}</small></span>
-                      <button className="icon" aria-label={`Unmute ${m.title}`} onClick={() => void run(() => call(`/api/mutes/${m.id}`, "DELETE"))}><X size={14} /></button>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-            <p className="keys"><kbd>/</kbd> search <kbd>J</kbd><kbd>K</kbd> cases <kbd>Space</kbd> replay <kbd>T</kbd><kbd>I</kbd><kbd>F</kbd> verdict</p>
-          </>
+          </details>
         )}
-        <div className="tools">
-          <button className="primary" onClick={() => picker.current?.click()}><Upload size={16} aria-hidden="true" />Add event log</button>
-          {!empty && (
-            <button onClick={() => { if (confirm("Remove every case and its decisions?")) void run(() => call("/api/imports", "DELETE")); }}>
-              Clear all
-            </button>
-          )}
-        </div>
-        <input ref={picker} type="file" multiple hidden accept=".evtx,.xml,.json,.jsonl"
-          onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
-      </aside>
+        <button className="text" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Light" : "Dark"} theme</button>
+        {!empty && (
+          <button className="text" onClick={() => { if (confirm("Remove every case and its decisions?")) void run(() => call("/api/imports", "DELETE")); }}>
+            Clear all
+          </button>
+        )}
+        <button className="go" onClick={add}>Add event log</button>
+      </nav>
+      <input ref={picker} type="file" multiple hidden accept=".evtx,.xml,.json,.jsonl"
+        onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
+
+      {!empty && cases && (
+        <ul className="spools" aria-label="Cases">
+          {cases.map((c) => (
+            <li key={c.id}>
+              <button className={`${c.severity} ${c.status}`} aria-current={c.id === key} onClick={() => setSelected(c.id)}>
+                <span>{c.title}</span>
+                <small>{c.host}, {c.findings} finding{c.findings === 1 ? "" : "s"}{c.status !== "new" && `, ${STATUS[c.status].toLowerCase()}`}</small>
+                {c.id === key && <motion.i layoutId="spool" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <AnimatePresence>
         {dragging && (
-          <motion.div className="drop" aria-hidden="true" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-            <p>Drop the event log to weave it</p>
+          <motion.div className="drop" aria-hidden="true" initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }} exit={{ opacity: 0 }}>
+            <p>Let go to weave it</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -149,26 +138,19 @@ export function App() {
         {problem && <p className="notice error" role="alert">{problem}</p>}
         {empty ? (
           <section className="empty">
-            <div>
-              <h2>Turn an event log into the story of an attack</h2>
-              <p>Drop a Windows event log anywhere on this page. CaseWeaver checks it against 2,800 community detection rules, ties the hits to the processes behind them, and lets you replay what happened.</p>
-              <div className="actions">
-                <button className="primary" onClick={() => void run(() => call("/api/demo", "POST"))}>Load a sample intrusion</button>
-                <button onClick={() => picker.current?.click()}>Open your own log</button>
+            <h2>Find the thread through an attack</h2>
+            <Cloth />
+            <div className="below">
+              <p>Drop a Windows event log on this page. CaseWeaver checks it against 2,800 community detection rules and weaves the hits into one thread for each process, which you can replay.</p>
+              <div>
+                <button className="go" onClick={() => void run(() => call("/api/demo", "POST"))}>Load a sample intrusion</button>
+                <button onClick={add}>Open your own log</button>
+                <small>EVTX, event XML or JSON lines. Nothing leaves this computer.</small>
               </div>
-              <small>EVTX, event XML or JSON lines. Nothing leaves this computer.</small>
             </div>
-            <Weave />
           </section>
         ) : (
-          <AnimatePresence mode="wait">
-            {current && (
-              <motion.div key={current.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.22 }}>
-                <CaseView case={current} run={run} />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          current && <CaseView key={current.id} case={current} run={run} />
         )}
       </main>
     </div>

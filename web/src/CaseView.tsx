@@ -1,171 +1,148 @@
-import { Download, Pause, Play } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { basename, call, STATUS, type Case, type Finding, type Status } from "./api";
-import { Graph } from "./Graph";
+import { Loom } from "./Loom";
 
 const TACTICS = ["reconnaissance", "resource-development", "initial-access", "execution", "persistence",
   "privilege-escalation", "stealth", "defense-impairment", "credential-access", "discovery", "lateral-movement",
   "collection", "command-and-control", "exfiltration", "impact"];
 const KEYS: Record<string, Status> = { t: "true_positive", i: "investigating", f: "false_positive" };
-const words = (slug: string) => slug.replace(/-/g, " ");
+const VERDICTS: Status[] = ["investigating", "true_positive", "false_positive"];
 const DETAIL = ["CommandLine", "TargetObject", "TargetImage", "ImageLoaded", "TargetFilename", "ScriptBlockText",
-  "Payload",
-  "DestinationIp", "QueryName", "ServiceFileName", "ObjectName"];
+  "Payload", "DestinationIp", "QueryName", "ServiceFileName", "ObjectName"];
 const detail = (f: Finding) => DETAIL.map((k) => f.data[k]).find(Boolean) ?? "";
 
-export function CaseView({ case: c, run }: { case: Case; run: (action: () => Promise<unknown>) => Promise<void> }) {
-  const [at, setAt] = useState(c.findings.length - 1);
-  const [playing, setPlaying] = useState(false);
-  const [process, setProcess] = useState("");
-  const [open, setOpen] = useState(-1);
-  const [note, setNote] = useState("");
-  const last = c.findings.length - 1;
-  const position = Math.min(at, last);
-  const now = position === last ? "9999" : c.findings[position].time;
+type Run = (action: () => Promise<unknown>) => Promise<void>;
 
-  // Some logs, such as PowerShell script blocks, name no process. Show those on a node of their own.
+export function CaseView({ case: c, run }: { case: Case; run: Run }) {
+  const [selected, setSelected] = useState<number[]>([]);
+  const [note, setNote] = useState("");
+
+  // Some logs, such as PowerShell script blocks, name no process. Give those a thread of their own.
   const tree = useMemo(() => {
     const known = new Set(c.processes.map((p) => p.id));
     const findings = c.findings.map((f) => (known.has(f.process) ? f : { ...f, process: "unrecorded" }));
-    const loose = findings.some((f) => f.process === "unrecorded");
     const extra = { id: "unrecorded", image: "no process recorded", command: "", user: "", time: "", parent: "" };
+    const loose = findings.some((f) => f.process === "unrecorded");
     return { findings, processes: loose ? [...c.processes, extra] : c.processes };
   }, [c]);
+  const tactics = useMemo(() => TACTICS.filter((t) => c.tactics.includes(t)), [c]);
 
-  useEffect(() => {
-    if (!playing) return;
-    if (position >= last) { setPlaying(false); return; }
-    const timer = setTimeout(() => setAt(position + 1), 700);
-    return () => clearTimeout(timer);
-  }, [playing, position, last]);
-
-  const toggle = () => { if (!playing && position >= last) setAt(0); setPlaying(!playing); };
   const decide = (status: Status) =>
     void run(async () => { await call(`/api/cases/${c.id}/decision`, "POST", { status, note }); setNote(""); });
 
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || target.closest("input, textarea")) return;
+      if (e.key === "Escape") { setSelected([]); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target as HTMLElement).closest("input, textarea")) return;
       if (KEYS[e.key]) decide(KEYS[e.key]);
-      else if (e.key === " " && !target.closest("button, [role=button], a")) { e.preventDefault(); toggle(); }
     };
     window.addEventListener("keydown", press);
     return () => window.removeEventListener("keydown", press);
   });
 
-  const happened = c.findings.slice(0, position + 1);
-  const reached = new Set(happened.flatMap((f) => f.tactics));
-  const picked = tree.processes.find((p) => p.id === process);
-  const shown = tree.findings.map((f, i) => ({ f, i })).filter(({ f, i }) => i <= position && (!process || f.process === process));
-  const mute = (f: Finding, image: string) =>
-    void run(() => call("/api/mutes", "POST", { rule: f.rule, image, title: f.title }));
-
   return (
     <article>
-      <header>
-        <p className="where">{c.host}, {c.start.slice(0, 19)} to {c.end.slice(11, 19)} UTC, from {c.source}</p>
+      <header className="head">
         <h2>{c.title}</h2>
-        <div className="verdicts">
-          <AnimatePresence mode="wait">
-            <motion.span key={c.status} className={`stamp ${c.status}`}
-              initial={{ scale: 2.2, opacity: 0, rotate: -16 }} animate={{ scale: 1, opacity: 1, rotate: -4 }}
-              exit={{ opacity: 0 }} transition={{ type: "spring", stiffness: 600, damping: 24 }}>
-              {STATUS[c.status]}
-            </motion.span>
-          </AnimatePresence>
-          <input value={note} maxLength={2000} placeholder="Note for the record (optional)" aria-label="Note"
-            onChange={(e) => setNote(e.target.value)} />
-          <button data-cursor="Press T" onClick={() => decide("true_positive")}>True positive</button>
-          <button data-cursor="Press I" onClick={() => decide("investigating")}>Investigating</button>
-          <button data-cursor="Press F" onClick={() => decide("false_positive")}>False positive</button>
-          <a className="button" href={`/api/cases/${c.id}/report.md`} download>
-            <Download size={16} aria-hidden="true" />Report
-          </a>
-        </div>
+        <dl>
+          <div><dt>Machine</dt><dd>{c.host}</dd></div>
+          <div><dt>Time (UTC)</dt><dd>{c.start.slice(0, 10)} {c.start.slice(11, 19)} to {c.end.slice(11, 19)}</dd></div>
+          <div><dt>Severity</dt><dd className={`sev ${c.severity}`}>{c.severity}</dd></div>
+          <div><dt>Evidence</dt><dd>{c.source}</dd></div>
+        </dl>
       </header>
 
-      <ol className="killchain" aria-label="Attack stages reached">
-        {TACTICS.map((t) => (
-          <li key={t} className={reached.has(t) ? "on" : c.tactics.includes(t) ? "later" : ""}
-            title={words(t)} data-cursor={words(t)}>
-            <motion.i animate={{ scaleX: reached.has(t) ? 1 : 0 }} transition={{ type: "spring", stiffness: 200, damping: 26 }} />
-            <span>{words(t)}</span>
-          </li>
-        ))}
-      </ol>
+      <Loom processes={tree.processes} findings={tree.findings} tactics={tactics} selected={selected} open={setSelected} />
 
-      <Graph processes={tree.processes} findings={tree.findings} now={now} selected={process} select={setProcess} />
+      <section className="verdict" aria-label="Your verdict">
+        <h3>Your call</h3>
+        <div className="switch" role="radiogroup" aria-label="Verdict">
+          {VERDICTS.map((status) => (
+            <button key={status} role="radio" aria-checked={c.status === status} className={status} onClick={() => decide(status)}>
+              {c.status === status && <motion.i layoutId="verdict" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
+              <span>{STATUS[status]}</span>
+              <kbd>{Object.keys(KEYS).find((k) => KEYS[k] === status)!.toUpperCase()}</kbd>
+            </button>
+          ))}
+        </div>
+        <input value={note} maxLength={2000} placeholder="Why? Add a note, then choose" aria-label="Note" onChange={(e) => setNote(e.target.value)} />
+        <a href={`/api/cases/${c.id}/report.md`} download>Download the report</a>
+        {c.history.length > 0 && (
+          <ol className="history">
+            {c.history.map((h, i) => <li key={i}><time>{h.at}</time> <b>{STATUS[h.status]}</b> {h.note}</li>)}
+          </ol>
+        )}
+      </section>
 
-      <div className="replay">
-        <button className="primary" onClick={toggle} aria-label={playing ? "Pause replay" : "Replay the attack"} data-cursor="Space">
-          {playing ? <Pause size={16} /> : <Play size={16} />}
-        </button>
-        <input type="range" min={0} max={last} value={position} aria-label="Replay position"
-          onChange={(e) => { setPlaying(false); setAt(Number(e.target.value)); }} />
-        <span className="mono">{c.findings[position].time.slice(11, 19)}</span>
-        <span>{position + 1} of {c.findings.length}</span>
-      </div>
+      <section className="tape">
+        <h3>Every finding, in order</h3>
+        {c.total_findings > c.findings.length && (
+          <p className="soft">This case has {c.total_findings} findings; {c.findings.length} are listed (the most severe, minus muted ones).</p>
+        )}
+        <ol>
+          {tree.findings.map((f, i) => (
+            <li key={`${f.rule}-${f.record}-${i}`} className={f.level}>
+              <button onClick={() => setSelected([i])} aria-current={selected.includes(i)}>
+                <time>{f.time.slice(11, 19)}</time>
+                <b>{f.title}</b>
+                <code>{detail(f)}</code>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <AnimatePresence>
-        {picked && (
-          <motion.div className="picked-process" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}>
-            <p><b>{basename(picked.image)}</b> {picked.user && <>run by {picked.user}</>}{" "}
-              <button className="quiet" onClick={() => setProcess("")}>Show all processes</button></p>
-            <pre>{picked.command || picked.image}</pre>
-          </motion.div>
+        {selected.length > 0 && selected.every((i) => tree.findings[i]) && (
+          <Pull key="pull" findings={selected.map((i) => tree.findings[i])} processes={tree.processes} run={run} close={() => setSelected([])} />
         )}
       </AnimatePresence>
-
-      <h3>Timeline</h3>
-      {c.total_findings > c.findings.length && (
-        <p className="soft">{c.total_findings} findings in this case; the {c.findings.length} most severe are shown or muted.</p>
-      )}
-      <ol className="timeline">
-        {shown.map(({ f, i }) => (
-          <motion.li key={`${f.rule}-${f.record}-${i}`} layout="position" className={`${f.level}${open === i ? " open" : ""}`}
-            initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-            <button className="row" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
-              <span className="mono time">{f.time.slice(11, 19)}</span>
-              <span className="what">{f.title}<small className="mono">{detail(f)}</small></span>
-              <span className="level">{f.level}</span>
-            </button>
-            <AnimatePresence initial={false}>
-              {open === i && (
-                <motion.div className="more" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}>
-                  <p>{f.description}</p>
-                  <p className="soft">
-                    {f.techniques.join(", ")} {f.techniques.length > 0 && "· "}record {f.record}, event {f.event_id}. Rule by {f.author || "unknown"}.
-                  </p>
-                  <dl>
-                    {Object.entries(f.data).map(([k, v]) => (<div key={k}><dt>{k}</dt><dd className="mono">{v}</dd></div>))}
-                  </dl>
-                  <div className="mute">
-                    {c.processes.some((p) => p.id === f.process) && (
-                      <button onClick={() => mute(f, c.processes.find((p) => p.id === f.process)!.image)}>
-                        Mute this rule for {basename(c.processes.find((p) => p.id === f.process)!.image)}
-                      </button>
-                    )}
-                    <button onClick={() => mute(f, "")}>Mute this rule everywhere</button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.li>
-        ))}
-      </ol>
-
-      {c.history.length > 0 && (
-        <>
-          <h3>Decisions</h3>
-          <ul className="history">
-            {c.history.map((h, i) => <li key={i}><span className="mono">{h.at}</span><b>{STATUS[h.status]}</b><span>{h.note}</span></li>)}
-          </ul>
-        </>
-      )}
     </article>
+  );
+}
+
+/** The sheet pulled out from under the loom: what one knot is made of. */
+function Pull({ findings, processes, run, close }: { findings: Finding[]; processes: Case["processes"]; run: Run; close: () => void }) {
+  const [at, setAt] = useState(0);
+  const f = findings[Math.min(at, findings.length - 1)];
+  const process = processes.find((p) => p.id === f.process && p.id !== "unrecorded");
+  const mute = (image: string) =>
+    void run(async () => { await call("/api/mutes", "POST", { rule: f.rule, image, title: f.title }); close(); });
+  return (
+    <motion.aside className={`pull ${f.level}`} aria-label="Finding" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+      transition={{ type: "spring", stiffness: 320, damping: 34 }}>
+      <div className="in">
+        <div className="top">
+          <h4>{f.title}</h4>
+          <button className="close" onClick={close}>Close</button>
+        </div>
+        {findings.length > 1 && (
+          <div className="many" role="tablist" aria-label="Findings in this knot">
+            {findings.map((one, i) => (
+              <button key={i} role="tab" aria-selected={i === at} onClick={() => setAt(i)} className={one.level}>{i + 1}</button>
+            ))}
+          </div>
+        )}
+        <div className="cols">
+          <div>
+            <p>{f.description}</p>
+            {process && <p><b>{basename(process.image)}</b>{process.user && <> run by {process.user}</>}</p>}
+            {process?.command && <pre>{process.command}</pre>}
+            <p className="soft">
+              {[f.techniques.join(", "), `${f.level} severity`, `record ${f.record}`, `event ${f.event_id}`].filter(Boolean).join(", ")}.
+              Rule by {f.author || "unknown"}.
+            </p>
+            <div className="mute">
+              {process && <button onClick={() => mute(process.image)}>Mute this rule for {basename(process.image)}</button>}
+              <button onClick={() => mute("")}>Mute this rule everywhere</button>
+            </div>
+          </div>
+          <dl>
+            {Object.entries(f.data).map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
+          </dl>
+        </div>
+      </div>
+    </motion.aside>
   );
 }

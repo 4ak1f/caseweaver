@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- New interface built around the loom: threads, knots, a stage card and a replay shuttle. It replaces the
+  node graph, side panel and timeline of 0.2.0.
+
 ## 0.2.0
 
 - Reads EVTX and JSON lines as well as event XML.

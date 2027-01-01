@@ -19,7 +19,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo NextronSystems/evtx-baseline --dir "$RUNNER_TEMP/archives"
+          gh release download --repo NextronSystems/evtx-baseline --pattern '*.tgz' --dir "$RUNNER_TEMP/archives"
           ls -l "$RUNNER_TEMP/archives"
           for a in "$RUNNER_TEMP"/archives/*.tgz; do
             name=$(basename "$a" .tgz)

@@ -1,18 +1,30 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  test:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ["3.11", "3.13"]
-    runs-on: ${{ matrix.os }}
+  python:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
+        with: { python-version: "3.11" }
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: mypy
       - run: pytest -q
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -e .
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+        working-directory: web
+      - run: |
+          caseweaver serve --db e2e.db --port 8000 > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -s 127.0.0.1:8000 > /dev/null && break; sleep 1; done
+          cd web && node e2e.mjs

@@ -15,7 +15,7 @@ def _cell(value: str) -> str:
 def detail(finding: dict[str, Any]) -> str:
     data = finding["data"]
     for name in ("CommandLine", "TargetObject", "TargetImage", "ImageLoaded", "TargetFilename",
-                 "ScriptBlockText", "DestinationIp", "QueryName", "ServiceFileName", "ObjectName"):
+                 "ScriptBlockText", "Payload", "DestinationIp", "QueryName", "ServiceFileName", "ObjectName"):
         if data.get(name):
             return str(data[name])
     return ""

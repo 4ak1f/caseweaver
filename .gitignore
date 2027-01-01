@@ -7,3 +7,6 @@ dist/
 .ruff_cache/
 *.db
 .env
+
+*.db
+web/node_modules/

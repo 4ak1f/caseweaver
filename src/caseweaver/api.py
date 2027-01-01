@@ -2,17 +2,19 @@
 
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
+from fastapi import Path as InPath
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
 from . import __version__
 from .detect import bundled
-from .events import EventError
+from .events import EventError, sound
 from .report import render
 from .store import Store
 
@@ -22,15 +24,18 @@ STATIC = Path(__file__).parent / "static"
 DEMO = Path(__file__).parent / "data" / "demo.xml"
 
 
+Text = Annotated[str, AfterValidator(sound)]
+
+
 class Decision(BaseModel):
     status: Literal["new", "investigating", "true_positive", "false_positive"]
-    note: str = Field("", max_length=2000)
+    note: Text = Field("", max_length=2000)
 
 
 class Mute(BaseModel):
-    rule: str = Field(max_length=100)
-    image: str = Field("", max_length=500)
-    title: str = Field("", max_length=300)
+    rule: Text = Field(max_length=100)
+    image: Text = Field("", max_length=500)
+    title: Text = Field("", max_length=300)
 
 
 def create_app(db: Path | str) -> FastAPI:
@@ -51,6 +56,11 @@ def create_app(db: Path | str) -> FastAPI:
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'")
         return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, error: RequestValidationError) -> JSONResponse:
+        # The usual reply repeats the input back, which fails if the input is not sound text.
+        return JSONResponse({"detail": "; ".join(sound(str(e["msg"])) for e in error.errors())}, 422)
 
     def one(case_id: str) -> dict[str, Any]:
         found = store.cases(case_id)
@@ -89,7 +99,7 @@ def create_app(db: Path | str) -> FastAPI:
         raw = file.file.read(MAX_BYTES + 1)
         if len(raw) > MAX_BYTES:
             raise HTTPException(413, "file is larger than 100 MB; export a shorter period")
-        return analyse(file.filename or "upload", raw)
+        return analyse(sound(file.filename or "upload"), raw)
 
     @app.post("/api/demo")
     def demo() -> dict[str, Any]:
@@ -110,7 +120,7 @@ def create_app(db: Path | str) -> FastAPI:
         return {"ok": True}
 
     @app.delete("/api/mutes/{mute_id}")
-    def unmute(mute_id: int) -> dict[str, bool]:
+    def unmute(mute_id: Annotated[int, InPath(ge=0, lt=2**63)]) -> dict[str, bool]:
         store.unmute(mute_id)
         return {"ok": True}
 

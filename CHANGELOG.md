@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- Reads Winlogbeat and Elastic records, JSON arrays and pretty-printed records, and zipped or gzipped logs.
+- A file with no Windows events is refused instead of reported as clean.
+- A cut-off or partly broken export keeps its complete events, with a warning. Control characters and the
+  Windows code page no longer reject a file.
+- Rule matching is far faster on large logs, with identical findings; large JSON logs need less than half the memory.
+- Fixed: server errors on unusual text or IDs in requests and events; a long rule name widened the page on phones.
+- New check scripts and results in docs/ROBUSTNESS.md, and a false-positive measurement on clean-machine logs.
+
 ## 0.4.0
 
 - Fixed: rules that check the event provider never matched; 27 rule channels were not connected; field names with

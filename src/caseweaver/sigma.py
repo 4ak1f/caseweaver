@@ -20,6 +20,22 @@ class Unsupported(ValueError):
     pass
 
 
+def _longest_literal(value: str) -> str:
+    """The longest run of plain text in a Sigma string: any match must contain it."""
+    runs, i = [""], 0
+    while i < len(value):
+        char = value[i]
+        if char == "\\" and i + 1 < len(value) and value[i + 1] in "*?\\":
+            char, i = value[i + 1], i + 1
+        elif char in "*?":
+            runs.append("")
+            i += 1
+            continue
+        runs[-1] += char
+        i += 1
+    return max(runs, key=len)
+
+
 def _pattern(value: str) -> tuple[str, str]:
     """A Sigma string as (kind, needle): 'eq', 'start', 'end', 'in' or 're'."""
     parts: list[str | None] = []  # None is the * wildcard
@@ -129,9 +145,11 @@ def _field_test(key: str, raw: Any) -> Test:
 
     cased = "cased" in mods
     groups: list[list[Callable[[str], bool]]] = []
+    required: list[Needs] = []  # per value: one of these must be in the field
     for value in values:
         if value is None:
             groups.append([lambda s: s in ("", "-")])
+            required.append(None)
             continue
         if isinstance(value, bool):
             value = str(value).lower()
@@ -154,6 +172,8 @@ def _field_test(key: str, raw: Any) -> Test:
         elif "endswith" in mods:
             texts = [f"*{t}" for t in texts]
         groups.append([_matcher(t, cased) for t in texts])
+        literals = [_longest_literal(t.lower()) for t in texts]
+        required.append(frozenset(literals) if all(literals) else None)
 
     def test(low: Fields, orig: dict[str, str]) -> bool:
         source = orig if cased else low
@@ -162,7 +182,35 @@ def _field_test(key: str, raw: Any) -> Test:
         value = source.get(name, "")
         return every(any(m(value) for m in group) for group in groups)
 
+    return _require(test, _one_of(required) if every is all else _any_of(required))
+
+
+# Most events contain none of the text a rule looks for. Each test carries a set of strings of which
+# at least one must appear somewhere in an event it matches (None: no such certainty), so that a rule
+# is only tried on events that contain one of them.
+Needs = frozenset[str] | None
+
+
+def _needs(test: Test) -> Needs:
+    return getattr(test, "needs", None)
+
+
+def _require(test: Test, needs: Needs) -> Test:
+    test.needs = needs  # type: ignore[attr-defined]
     return test
+
+
+def _one_of(options: list[Needs]) -> Needs:
+    """All of these hold, so any one of their requirements will do: take the most selective."""
+    known = [o for o in options if o]
+    return max(known, key=lambda o: (min(map(len, o)), -len(o))) if known else None
+
+
+def _any_of(options: list[Needs]) -> Needs:
+    """Only one of these need hold, so the requirement is all of theirs together."""
+    if not options or any(o is None for o in options):
+        return None
+    return frozenset().union(*(o for o in options if o is not None))
 
 
 # Most rules can only ever match a few event ids. Each test carries that set (None: any id), so an
@@ -195,20 +243,24 @@ def _search(body: Any) -> Test:
         for test, (key, value) in zip(tests, body.items(), strict=True):
             if key == "EventID":
                 _limit(test, frozenset(str(v) for v in (value if isinstance(value, list) else [value])))
-        return _limit(lambda low, orig: all(t(low, orig) for t in tests), _needs_all(tests))
+        both = _limit(lambda low, orig: all(t(low, orig) for t in tests), _needs_all(tests))
+        return _require(both, _one_of([_needs(t) for t in tests]))
     if isinstance(body, list):
         if all(isinstance(item, dict) for item in body):
             options = [_search(item) for item in body]
         else:
             options = [_field_test("|contains", item) for item in body]
-        return _limit(lambda low, orig: any(o(low, orig) for o in options), _needs_any(options))
+        either = _limit(lambda low, orig: any(o(low, orig) for o in options), _needs_any(options))
+        return _require(either, _any_of([_needs(o) for o in options]))
     return _field_test("|contains", body)
 
 
 def _join(left: Test, right: Test, every: bool) -> Test:
     if every:
-        return _limit(lambda low, orig: left(low, orig) and right(low, orig), _needs_all([left, right]))
-    return _limit(lambda low, orig: left(low, orig) or right(low, orig), _needs_any([left, right]))
+        test = _limit(lambda low, orig: left(low, orig) and right(low, orig), _needs_all([left, right]))
+        return _require(test, _one_of([_needs(left), _needs(right)]))
+    test = _limit(lambda low, orig: left(low, orig) or right(low, orig), _needs_any([left, right]))
+    return _require(test, _any_of([_needs(left), _needs(right)]))
 
 
 def _condition(text: str, searches: dict[str, Test]) -> Test:
@@ -257,7 +309,9 @@ def _condition(text: str, searches: dict[str, Test]) -> Test:
                 raise Unsupported(f"nothing matches {pattern}")
             every = all if token == "all" else any
             ids = _needs_all(chosen) if token == "all" else _needs_any(chosen)
-            return _limit(lambda low, orig: every(t(low, orig) for t in chosen), ids)
+            group = _limit(lambda low, orig: every(t(low, orig) for t in chosen), ids)
+            needs = [_needs(t) for t in chosen]
+            return _require(group, _one_of(needs) if token == "all" else _any_of(needs))
         if token not in searches:
             raise Unsupported(f"condition uses {token!r}")
         return searches[token]
@@ -279,6 +333,7 @@ class Rule:
     logsource: tuple[str, str]  # (category, service)
     test: Test
     event_ids: Ids = None
+    needs: Needs = None
 
     @property
     def techniques(self) -> list[str]:
@@ -305,6 +360,7 @@ def compile_rule(doc: dict[str, Any]) -> Rule:
             (str(source.get("category", "")), str(source.get("service", ""))),
             lambda low, orig: any(t(low, orig) for t in tests),
             _needs_any(tests),
+            _any_of([_needs(t) for t in tests]),
         )
     except Unsupported:
         raise

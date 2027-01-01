@@ -1,0 +1,33 @@
+# Measures false alarms on logs from clean Windows machines (NextronSystems/evtx-baseline, Apache-2.0).
+name: False positives
+on:
+  workflow_dispatch:
+  push:
+    paths: [scripts/benign.py, .github/workflows/false-positives.yml]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e .
+      - name: Download and unpack the clean-machine logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo NextronSystems/evtx-baseline --dir "$RUNNER_TEMP/archives"
+          ls -l "$RUNNER_TEMP/archives"
+          for a in "$RUNNER_TEMP"/archives/*.tgz; do
+            name=$(basename "$a" .tgz)
+            mkdir -p "$RUNNER_TEMP/logs/$name"
+            tar -xzf "$a" -C "$RUNNER_TEMP/logs/$name"
+            rm "$a"
+          done
+      - run: python scripts/benign.py "$RUNNER_TEMP/logs" --out false-positives.md
+      - run: cat false-positives.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: false-positives, path: false-positives.md }

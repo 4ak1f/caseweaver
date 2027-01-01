@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "caseweaver"
-version = "0.4.0"
+version = "0.5.0"
 description = "Turn Windows event logs into explained, replayable incident cases"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = ["defusedxml", "evtx", "fastapi", "python-multipart", "uvicorn"]
+dependencies = ["defusedxml", "evtx", "fastapi", "pyahocorasick", "python-multipart", "uvicorn"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "mypy", "types-defusedxml", "types-PyYAML", "pyyaml", "httpx"]

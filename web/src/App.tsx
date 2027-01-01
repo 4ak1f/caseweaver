@@ -112,7 +112,7 @@ export function App() {
         )}
         <button className="go" onClick={add}>Add event log</button>
       </header>
-      <input ref={picker} type="file" multiple hidden accept=".evtx,.xml,.json,.jsonl"
+      <input ref={picker} type="file" multiple hidden accept=".evtx,.xml,.json,.jsonl,.gz,.zip"
         onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
 
       {!empty && cases && (

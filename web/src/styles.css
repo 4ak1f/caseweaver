@@ -51,8 +51,8 @@ button.text { border-color: transparent; padding: 0 8px; text-decoration: underl
 .spools i { position: absolute; left: 0; right: 22px; bottom: 0; height: 5px; background: var(--red); }
 
 main { padding: 24px clamp(16px, 4vw, 48px) 120px; }
-.head { display: grid; gap: 12px; }
-.head h2 { max-width: 30ch; }
+.head { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.head h2 { max-width: 30ch; overflow-wrap: anywhere; }
 .head dl { display: flex; flex-wrap: wrap; gap: 8px 40px; }
 .head dt { font-size: 13px; color: var(--soft); }
 .head dd { font-weight: 700; overflow-wrap: anywhere; }

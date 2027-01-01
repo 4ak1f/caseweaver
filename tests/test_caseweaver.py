@@ -7,8 +7,8 @@ from fastapi.testclient import TestClient
 from caseweaver.api import DEMO, create_app
 from caseweaver.case import build
 from caseweaver.cli import main
-from caseweaver.detect import SERVICES, bundled
-from caseweaver.events import EventError, load
+from caseweaver.detect import SERVICES, RuleSet, bundled
+from caseweaver.events import SYSMON, Event, EventError, load
 from caseweaver.sigma import Unsupported, compile_rule
 
 RAW = DEMO.read_bytes()
@@ -126,3 +126,30 @@ def test_field_names_with_spaces_still_match() -> None:
     line = json.dumps({"EventID": 5007, "Channel": "Microsoft-Windows-Windows Defender/Operational",
                        "New Value": "HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Exclusions\\Paths\\C:\\x"})
     assert "Windows Defender Exclusions Added" in {f.rule.title for f in bundled().match(load(line.encode()))}
+
+
+@pytest.mark.parametrize("detection, needs", [
+    ({"s": {"Image|endswith": "\\CMD.exe"}, "condition": "s"}, {"\\cmd.exe"}),
+    ({"s": {"Image|endswith": ["\\a.exe", "\\b.exe"]}, "condition": "s"}, {"\\a.exe", "\\b.exe"}),
+    ({"s": {"A": "x", "B|contains": "longer-word"}, "condition": "s"}, {"longer-word"}),
+    ({"s": {"A|contains|all": ["ab", "abcdef"]}, "condition": "s"}, {"abcdef"}),
+    ({"a": {"A": "one"}, "b": {"B": "two"}, "condition": "a or b"}, {"one", "two"}),
+    ({"a": {"A": "one"}, "b": {"B": "two"}, "condition": "a and not b"}, {"one"}),
+    ({"s": {"A": "ab*cdefg?h"}, "condition": "s"}, {"cdefg"}),
+    # Nothing is certain to be in the event, so these rules are always evaluated.
+    ({"a": {"A": "one"}, "b": {"B|re": "x+"}, "condition": "a or b"}, None),
+    ({"a": {"A": None}, "condition": "a"}, None),
+    ({"a": {"A": "*"}, "condition": "a"}, None),
+    ({"a": {"A": "one"}, "condition": "not a"}, None),
+])
+def test_a_rule_knows_which_text_an_event_must_contain(detection, needs):
+    assert compile_rule({"title": "t", "detection": detection}).needs == (None if needs is None else frozenset(needs))
+
+
+def test_only_rules_whose_text_is_present_are_tried():
+    rules = RuleSet([{"title": name, "logsource": {"category": "process_creation"},
+                      "detection": {"s": {"CommandLine|contains": name}, "condition": "s"}}
+                     for name in ("mimikatz", "whoami", "certutil")])
+    event = Event(1, 1, "2026-01-01 00:00:00", "H", SYSMON, {"CommandLine": "whoami /all"})
+    assert [r.title for r in rules.candidates(("process_creation", ""), event)] == ["whoami"]
+    assert [f.rule.title for f in rules.match([event])] == ["whoami"]

@@ -3,10 +3,13 @@
 import gzip
 import json
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+import ahocorasick  # type: ignore[import-not-found]
 
 from .events import SYSMON, Event
 from .sigma import Rule, Unsupported, compile_rule
@@ -72,10 +75,13 @@ class Finding:
     event: Event
 
 
+Index = tuple[list[Rule], set[int], dict[str, list[int]]]  # rules, those always tried, text -> rules
+
+
 class RuleSet:
     def __init__(self, documents: list[dict[str, Any]]):
         self.by_source: dict[tuple[str, str], list[Rule]] = defaultdict(list)
-        self._candidates: dict[tuple[tuple[str, str], str], list[Rule]] = {}
+        self._candidates: dict[tuple[tuple[str, str], str], Index] = {}
         self.loaded = 0
         self.skipped: list[tuple[str, str]] = []
         for doc in documents:
@@ -86,6 +92,14 @@ class RuleSet:
                 continue
             self.by_source[rule.logsource].append(rule)
             self.loaded += 1
+        texts = {text for rules in self.by_source.values() for rule in rules for text in rule.needs or ()}
+        self._automaton = None
+        if texts:
+            automaton = ahocorasick.Automaton()
+            for text in texts:
+                automaton.add_word(text, text)
+            automaton.make_automaton()
+            self._automaton = automaton
 
     def _sources(self, event: Event) -> list[tuple[str, str]]:
         sources = []
@@ -103,12 +117,34 @@ class RuleSet:
                 event.event_id, [])
         return sources
 
-    def _rules(self, source: tuple[str, str], event_id: str) -> list[Rule]:
+    def _rules(self, source: tuple[str, str], event_id: str) -> Index:
         found = self._candidates.get((source, event_id))
         if found is None:
-            found = [r for r in self.by_source.get(source, ()) if r.event_ids is None or event_id in r.event_ids]
-            self._candidates[source, event_id] = found
+            rules = [r for r in self.by_source.get(source, ()) if r.event_ids is None or event_id in r.event_ids]
+            always, wanted = set(), defaultdict(list)
+            for position, rule in enumerate(rules):
+                if rule.needs is None:
+                    always.add(position)
+                for text in rule.needs or ():
+                    wanted[text].append(position)
+            found = self._candidates[source, event_id] = (rules, always, dict(wanted))
         return found
+
+    def _present(self, values: Iterable[str]) -> set[str]:
+        """Which of all the strings any rule needs occur in these values, found in one pass."""
+        if self._automaton is None:
+            return set()
+        return {text for _, text in self._automaton.iter("\0".join(values))}
+
+    def candidates(self, source: tuple[str, str], event: Event, present: set[str] | None = None) -> list[Rule]:
+        """The rules of one kind that could match this event."""
+        rules, always, wanted = self._rules(source, str(event.event_id))
+        if present is None:
+            present = self._present(v.lower() for v in event.data.values())
+        chosen = set(always)
+        for text in present:
+            chosen.update(wanted.get(text, ()))
+        return [rules[i] for i in sorted(chosen)]
 
     def match(self, events: list[Event]) -> list[Finding]:
         found = []
@@ -124,8 +160,9 @@ class RuleSet:
             for name in [k for k in original if " " in k]:
                 original.setdefault(name.replace(" ", ""), original[name])
             lowered = {k: v.lower() for k, v in original.items()}
+            present = self._present(lowered.values())
             for source in sources:
-                found += [Finding(r, event) for r in self._rules(source, original["EventID"])
+                found += [Finding(r, event) for r in self.candidates(source, event, present)
                           if r.test(lowered, original)]
         return found
 

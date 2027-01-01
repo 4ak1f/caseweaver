@@ -1,37 +1,116 @@
-"""Load Sysmon events from the XML that `wevtutil qe ... /f:xml` produces."""
+"""Read Windows events from EVTX, event XML or JSON lines into one shape."""
 
-from dataclasses import dataclass, field
+import io
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from xml.etree.ElementTree import Element
 
 from defusedxml import ElementTree
+from evtx import PyEvtxParser
 
 NS = "{http://schemas.microsoft.com/win/2004/08/events/event}"
+SYSMON = "Microsoft-Windows-Sysmon/Operational"
+MAX_EVENTS = 300_000
 
 
 class EventError(ValueError):
-    """The export could not be parsed."""
+    pass
 
 
-@dataclass(frozen=True)
+@dataclass
 class Event:
     record: int
     event_id: int
     time: str
     host: str
-    data: dict[str, str] = field(default_factory=dict)
+    channel: str
+    data: dict[str, str]
 
     def get(self, name: str) -> str:
         return self.data.get(name, "")
 
 
-def load(text: str) -> list[Event]:
-    """Accept one <Events> document or a bare run of <Event> elements."""
-    body = text.lstrip("\ufeff").strip()
+def _text(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, dict):
+        return _text(value.get("#text")) if "#text" in value else json.dumps(value)
+    if isinstance(value, list):
+        return " ".join(_text(v) for v in value)
+    return str(value)
+
+
+def _normalise(event: Event) -> Event:
+    """Give Security 4688 the field names Sysmon uses, so one rule covers both."""
+    d = event.data
+    if event.channel == "Security" and event.event_id == 4688:
+        for ours, theirs in (("Image", "NewProcessName"), ("ParentImage", "ParentProcessName"),
+                             ("User", "SubjectUserName"), ("ProcessId", "NewProcessId")):
+            if theirs in d:
+                d.setdefault(ours, d[theirs])
+    if event.channel == SYSMON and d.get("UtcTime"):
+        event.time = d["UtcTime"]
+    event.time = event.time.replace("T", " ").rstrip("Z")
+    return event
+
+
+def _from_json(doc: dict[str, Any], number: int) -> Event:
+    """Either the evtx library's nested form or a flat record (Winlogbeat, Mordor)."""
+    if "Event" in doc:
+        node = doc["Event"]
+        system = node.get("System", {})
+        data: dict[str, str] = {}
+        body = node.get("EventData") or node.get("UserData") or {}
+        if isinstance(body, dict):
+            for key, value in body.items():
+                if key == "#attributes":
+                    continue
+                if node.get("EventData") is None and isinstance(value, dict):
+                    data.update({k: _text(v) for k, v in value.items() if k != "#attributes"})
+                else:
+                    data[key] = _text(value)
+        created = (system.get("TimeCreated") or {}).get("#attributes", {})
+        return _normalise(Event(
+            number, int(_text(system.get("EventID")) or 0), _text(created.get("SystemTime")),
+            _text(system.get("Computer")), _text(system.get("Channel")), data))
+    data = {k: _text(v) for k, v in doc.items()}
+    return _normalise(Event(
+        int(doc.get("RecordNumber") or number), int(doc.get("EventID") or 0),
+        data.get("UtcTime") or data.get("TimeCreated") or data.get("@timestamp", ""),
+        data.get("Hostname") or data.get("Computer") or data.get("computer_name", ""),
+        data.get("Channel") or data.get("log_name", ""), data))
+
+
+def _from_evtx(raw: bytes) -> list[Event]:
+    events = []
+    try:
+        for record in PyEvtxParser(io.BytesIO(raw)).records_json():
+            events.append(_from_json(json.loads(record["data"]), int(record["event_record_id"])))
+            if len(events) > MAX_EVENTS:
+                raise EventError(f"more than {MAX_EVENTS} events; export a shorter period")
+    except EventError:
+        raise
+    except Exception as error:
+        raise EventError("not a readable EVTX file") from error
+    return events
+
+
+def _from_xml(text: str) -> list[Event]:
+    """Output of `wevtutil qe ... /f:xml`, with or without an <Events> wrapper."""
+    body = text.strip()
     if not body.startswith(("<Events", "<?xml")):
         body = f"<Events>{body}</Events>"
     try:
         root = ElementTree.fromstring(body)
     except Exception as error:
-        raise EventError("not valid Sysmon XML") from error
+        raise EventError("not valid event XML") from error
+
+    def find(node: Element, name: str) -> str:
+        child = node.find(f"{NS}{name}")
+        return (child.text or "") if child is not None else ""
+
     events = []
     for node in root.iter(f"{NS}Event"):
         system = node.find(f"{NS}System")
@@ -39,15 +118,40 @@ def load(text: str) -> list[Event]:
             raise EventError("event without a System block")
         created = system.find(f"{NS}TimeCreated")
         data = {d.get("Name", ""): d.text or "" for d in node.iter(f"{NS}Data")}
-        events.append(
-            Event(
-                int(system.findtext(f"{NS}EventRecordID", "0")),
-                int(system.findtext(f"{NS}EventID", "0")),
-                data.get("UtcTime") or (created.get("SystemTime", "") if created is not None else ""),
-                system.findtext(f"{NS}Computer", ""),
-                data,
-            )
-        )
+        events.append(_normalise(Event(
+            int(find(system, "EventRecordID") or 0), int(find(system, "EventID") or 0),
+            created.get("SystemTime", "") if created is not None else "",
+            find(system, "Computer"), find(system, "Channel") or SYSMON, data)))
+    return events
+
+
+def _from_lines(text: str) -> list[Event]:
+    events = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            events.append(_from_json(json.loads(line), number))
+        except (ValueError, TypeError, AttributeError) as error:
+            raise EventError(f"line {number} is not a Windows event") from error
+        if len(events) > MAX_EVENTS:
+            raise EventError(f"more than {MAX_EVENTS} events; export a shorter period")
+    return events
+
+
+def load(raw: bytes) -> list[Event]:
+    if raw.startswith(b"ElfFile"):
+        events = _from_evtx(raw)
+    else:
+        try:
+            text = raw.decode("utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig")
+        except UnicodeDecodeError as error:
+            raise EventError("not an EVTX, XML or JSON event file") from error
+        events = _from_lines(text) if text.lstrip().startswith("{") else _from_xml(text)
     if not events:
         raise EventError("no events found")
     return sorted(events, key=lambda e: (e.time, e.record))
+
+
+def load_file(path: Path) -> list[Event]:
+    return load(path.read_bytes())

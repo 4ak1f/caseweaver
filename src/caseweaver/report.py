@@ -1,7 +1,6 @@
-"""Render incidents as Markdown. Every timeline row names the source record."""
+"""A case as Markdown, ready to paste into a ticket. Every row names its source record."""
 
-from .case import Incident
-from .events import Event
+from typing import Any
 
 
 def _cell(value: str) -> str:
@@ -13,20 +12,24 @@ def _cell(value: str) -> str:
     return text
 
 
-def _detail(event: Event) -> str:
-    return event.get("CommandLine") or event.get("TargetObject") or event.get("TargetImage")
+def detail(finding: dict[str, Any]) -> str:
+    data = finding["data"]
+    for name in ("CommandLine", "TargetObject", "TargetImage", "ImageLoaded", "TargetFilename",
+                 "ScriptBlockText", "DestinationIp", "QueryName", "ServiceFileName", "ObjectName"):
+        if data.get(name):
+            return str(data[name])
+    return ""
 
 
-def render(incidents: list[Incident], total: int) -> str:
-    lines = ["# Incident report", "", f"{total} events read, {len(incidents)} incident(s).", ""]
-    for number, incident in enumerate(incidents, start=1):
-        lines += [f"## Incident {number}: {_cell(incident.root)}", "",
-                  f"Techniques: {', '.join(incident.techniques)}", "",
-                  "| Time (UTC) | Record | Finding | Detail |", "|---|---|---|---|"]
-        lines += [
-            f"| {_cell(f.event.time)} | {f.event.record} | {f.rule.title} ({f.rule.technique}) "
-            f"| {_cell(_detail(f.event))} |"
-            for f in incident.findings
-        ]
-        lines.append("")
-    return "\n".join(lines)
+def render(case: dict[str, Any], history: list[dict[str, str]]) -> str:
+    lines = [f"# {_cell(case['title'])} on {_cell(case['host'])}", "",
+             f"Severity {case['severity']}, status {case['status'].replace('_', ' ')}. "
+             f"{case['start']} to {case['end']} (UTC). From {_cell(case['source'])}.", "",
+             f"Techniques: {', '.join(case['techniques']) or 'none tagged'}", "",
+             "| Time (UTC) | Record | Finding | Rule author | Detail |", "|---|---|---|---|---|"]
+    lines += [f"| {_cell(f['time'])} | {f['record']} | {_cell(f['title'])} ({f['level']}) | {_cell(f['author'])} "
+              f"| {_cell(detail(f))} |" for f in case["findings"]]
+    if history:
+        lines += ["", "## Decisions", ""]
+        lines += [f"- {h['at']}: {h['status'].replace('_', ' ')}. {_cell(h['note'])}" for h in history]
+    return "\n".join(lines) + "\n"

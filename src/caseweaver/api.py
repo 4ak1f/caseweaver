@@ -1,0 +1,119 @@
+"""Local web app. It binds to this machine and refuses requests made on behalf of other sites."""
+
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+from typing import Any, Literal
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
+from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from . import __version__
+from .detect import bundled
+from .events import EventError
+from .report import render
+from .store import Store
+
+MAX_BYTES = 100 * 1024 * 1024
+LOCAL = {"127.0.0.1", "localhost", "::1", "testserver"}
+STATIC = Path(__file__).parent / "static"
+DEMO = Path(__file__).parent / "data" / "demo.xml"
+
+
+class Decision(BaseModel):
+    status: Literal["new", "investigating", "true_positive", "false_positive"]
+    note: str = Field("", max_length=2000)
+
+
+class Mute(BaseModel):
+    rule: str = Field(max_length=100)
+    image: str = Field("", max_length=500)
+    title: str = Field("", max_length=300)
+
+
+def create_app(db: Path | str) -> FastAPI:
+    app = FastAPI(title="CaseWeaver", version=__version__)
+    store = Store(db)
+
+    @app.middleware("http")
+    async def same_machine(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        # A page on another site could otherwise post to localhost, or rebind its name to 127.0.0.1.
+        host = request.url.hostname or ""
+        origin = request.headers.get("origin")
+        if host not in LOCAL:
+            return JSONResponse({"detail": "unknown host"}, 400)
+        if request.method != "GET" and origin and urlsplit(origin).netloc != request.headers.get("host"):
+            return JSONResponse({"detail": "cross-site request refused"}, 403)
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'")
+        return response
+
+    def one(case_id: str) -> dict[str, Any]:
+        found = store.cases(case_id)
+        if not found:
+            raise HTTPException(404, "no such case")
+        return found[0]
+
+    @app.get("/api/cases")
+    def cases() -> list[dict[str, Any]]:
+        keep = ("id", "title", "host", "severity", "score", "start", "status", "source")
+        return [{k: c[k] for k in keep} | {"findings": len(c["findings"])} for c in store.cases()]
+
+    @app.get("/api/cases/{case_id}")
+    def case(case_id: str) -> dict[str, Any]:
+        return one(case_id) | {"history": store.history(case_id)}
+
+    @app.post("/api/cases/{case_id}/decision")
+    def decide(case_id: str, decision: Decision) -> dict[str, bool]:
+        if not store.decide(case_id, decision.status, decision.note):
+            raise HTTPException(404, "no such case")
+        return {"ok": True}
+
+    @app.get("/api/cases/{case_id}/report.md")
+    def report(case_id: str) -> PlainTextResponse:
+        return PlainTextResponse(render(one(case_id), store.history(case_id)), media_type="text/markdown",
+                                 headers={"Content-Disposition": f'attachment; filename="case-{case_id}.md"'})
+
+    def analyse(name: str, raw: bytes) -> dict[str, Any]:
+        try:
+            return store.add(name, raw, bundled())
+        except EventError as error:
+            raise HTTPException(422, f"{name}: {error}") from error
+
+    @app.post("/api/imports")
+    def upload(file: UploadFile) -> dict[str, Any]:
+        raw = file.file.read(MAX_BYTES + 1)
+        if len(raw) > MAX_BYTES:
+            raise HTTPException(413, "file is larger than 100 MB; export a shorter period")
+        return analyse(file.filename or "upload", raw)
+
+    @app.post("/api/demo")
+    def demo() -> dict[str, Any]:
+        return analyse("sample-intrusion.xml", DEMO.read_bytes())
+
+    @app.delete("/api/imports")
+    def clear() -> dict[str, bool]:
+        store.clear()
+        return {"ok": True}
+
+    @app.get("/api/mutes")
+    def mutes() -> list[dict[str, Any]]:
+        return store.mutes()
+
+    @app.post("/api/mutes")
+    def mute(body: Mute) -> dict[str, bool]:
+        store.mute(body.rule, body.image, body.title)
+        return {"ok": True}
+
+    @app.delete("/api/mutes/{mute_id}")
+    def unmute(mute_id: int) -> dict[str, bool]:
+        store.unmute(mute_id)
+        return {"ok": True}
+
+    if STATIC.exists():
+        app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
+    return app

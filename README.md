@@ -2,6 +2,8 @@
 
 **Status:** v0.5.0, in active development.
 
+**[Try the sample online](https://caseweaver-coral.vercel.app).** It holds the sample intrusion only; install CaseWeaver to open your own logs.
+
 Drop in a Windows event log and CaseWeaver turns it into cases you can replay: which process started which,
 what each one did that a detection rule objects to, and how far along the attack got. It runs on your own
 machine and sends nothing anywhere.

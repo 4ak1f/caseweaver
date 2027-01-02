@@ -10,6 +10,26 @@ machine and sends nothing anywhere.
 
 ![The same case part way through the replay](docs/replay.png)
 
+## The sample intrusion
+
+Load the built-in sample and one case appears, on a machine called `FINANCE-07`. In short:
+
+| Time (UTC) | What ran | Why a rule objected |
+|---|---|---|
+| 09:02 | PowerShell with a base64 command | the real command is hidden |
+| 09:03 | `whoami /all` | finding out which account and rights it has |
+| 09:04 | a scheduled task and a Run key named `Updater` | arranging to start again later |
+| 09:06 | a memory dump of LSASS | where Windows keeps credentials |
+| 09:08 | `wevtutil cl Security` | clearing the Security log |
+
+Read one warning at a time, these look like five unrelated alerts. Joined by which process started which, they
+are one story.
+
+## Who it is for
+
+Someone who has an event log and a worry: a student learning what an attack looks like, a small IT team
+without a SIEM, or an analyst who wants a first pass over an exported log before digging in.
+
 ## Run it
 
 ```bash

@@ -1,8 +1,11 @@
 """Local web app. It binds to this machine and refuses requests made on behalf of other sites."""
 
+import re
+import uuid
 from collections.abc import Awaitable, Callable
+from contextvars import ContextVar
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
@@ -38,20 +41,52 @@ class Mute(BaseModel):
     title: Text = Field("", max_length=300)
 
 
-def create_app(db: Path | str) -> FastAPI:
+class PerVisitor:
+    """Stands in for the store: each request on the public copy works on that visitor's own database."""
+
+    def __init__(self) -> None:
+        self.current: ContextVar[Store] = ContextVar("store")
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.current.get(), name)
+
+
+def create_app(db: Path | str, public: bool = False) -> FastAPI:
+    """With public=True, db is a folder of per-visitor databases seeded with the sample."""
     app = FastAPI(title="CaseWeaver", version=__version__)
-    store = Store(db)
+    if public:
+        folder = Path(db)
+        folder.mkdir(parents=True, exist_ok=True)
+        visitors = PerVisitor()
+        store = cast(Store, visitors)
+    else:
+        store = Store(db)
 
     @app.middleware("http")
     async def same_machine(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         # A page on another site could otherwise post to localhost, or rebind its name to 127.0.0.1.
         host = request.url.hostname or ""
         origin = request.headers.get("origin")
-        if host not in LOCAL:
+        if not public and host not in LOCAL:
             return JSONResponse({"detail": "unknown host"}, 400)
         if request.method != "GET" and origin and urlsplit(origin).netloc != request.headers.get("host"):
             return JSONResponse({"detail": "cross-site request refused"}, 403)
+        visitor = request.cookies.get("cw", "")
+        fresh = public and not re.fullmatch("[0-9a-f]{32}", visitor)
+        if public and request.url.path.startswith("/api/"):
+            if request.url.path == "/api/imports":
+                return JSONResponse({"detail": "This online copy only shows the sample. "
+                                     "Install CaseWeaver to open your own logs; they stay on your computer."}, 403)
+            visitor = uuid.uuid4().hex if fresh else visitor
+            path = folder / f"{visitor}.db"
+            new = not path.exists()
+            mine = Store(path)
+            if new:
+                mine.add("sample-intrusion.xml", DEMO.read_bytes(), bundled())
+            visitors.current.set(mine)
         response = await call_next(request)
+        if fresh and request.url.path.startswith("/api/"):
+            response.set_cookie("cw", visitor, max_age=86400, httponly=True, secure=True, samesite="lax")
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'")

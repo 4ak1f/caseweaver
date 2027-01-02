@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- An online sample on Vercel. Each visitor gets their own copy of the sample intrusion; uploads are refused there.
+
 ## 0.5.0
 
 - Reads Winlogbeat and Elastic records, JSON arrays and pretty-printed records, and zipped or gzipped logs.

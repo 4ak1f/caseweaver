@@ -17,6 +17,8 @@ export interface Case extends Omit<Summary, "findings"> {
 }
 export interface Mute { id: number; rule_id: string; image: string; title: string }
 
+// The public copy holds the sample only, so it must not promise what the installed one does.
+export const HOSTED = !["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 export const STATUS: Record<Status, string> = {
   new: "Not reviewed", investigating: "Investigating", true_positive: "True positive", false_positive: "False positive",
 };

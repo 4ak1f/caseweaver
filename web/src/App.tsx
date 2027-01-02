@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { call, STATUS, type Case, type Mute, type Summary } from "./api";
+import { call, HOSTED, STATUS, type Case, type Mute, type Summary } from "./api";
 import { CaseView } from "./CaseView";
 import { Cloth } from "./Cloth";
 
@@ -51,6 +51,7 @@ export function App() {
   }, [theme]);
 
   async function upload(files: File[]) {
+    if (HOSTED) { setProblem("This online copy only shows the sample. Install CaseWeaver to open your own logs."); return; }
     setProblem("");
     const failed: string[] = [];
     for (const file of files) {
@@ -105,13 +106,14 @@ export function App() {
           </details>
         )}
         <button className="text" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Light" : "Dark"} theme</button>
-        {!empty && (
+        {!empty && !HOSTED && (
           <button className="text" onClick={() => { if (confirm("Remove every case and its decisions?")) void run(() => call("/api/imports", "DELETE")); }}>
             Clear all
           </button>
         )}
-        <button className="go" onClick={add}>Add event log</button>
+        {!HOSTED && <button className="go" onClick={add}>Add event log</button>}
       </header>
+      {HOSTED && <p className="notice"><span>Online sample. Your decisions and mutes are kept for a short while and may reset. To open your own logs, <a href="https://github.com/4ak1f/caseweaver">install CaseWeaver</a>.</span></p>}
       <input ref={picker} type="file" multiple hidden accept=".evtx,.xml,.json,.jsonl,.gz,.zip"
         onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
 
@@ -152,11 +154,11 @@ export function App() {
             <h2>Find the thread through an attack</h2>
             <Cloth />
             <div className="below">
-              <p>Drop a Windows event log on this page. CaseWeaver checks it against 2,800 community detection rules and weaves the hits into one thread for each process, which you can replay.</p>
+              <p>{HOSTED ? "CaseWeaver" : "Drop a Windows event log on this page. CaseWeaver"} checks it against 2,800 community detection rules and weaves the hits into one thread for each process, which you can replay.</p>
               <div>
                 <button className="go" onClick={() => void run(() => call("/api/demo", "POST"))}>Load a sample intrusion</button>
-                <button onClick={add}>Open your own log</button>
-                <small>EVTX, event XML or JSON lines. Nothing leaves this computer.</small>
+                {!HOSTED && <button onClick={add}>Open your own log</button>}
+                {!HOSTED && <small>EVTX, event XML or JSON lines. Nothing leaves this computer.</small>}
               </div>
             </div>
           </section>

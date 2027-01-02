@@ -15,6 +15,7 @@ from .events import SYSMON, Event
 from .sigma import Rule, Unsupported, compile_rule
 
 PACK = Path(__file__).parent / "data" / "sigma.json.gz"
+EXTRA = PACK.with_name("hayabusa.json.gz")
 
 SYSMON_CATEGORIES = {
     1: ("process_creation",), 2: ("file_change",), 3: ("network_connection",), 6: ("driver_load",),
@@ -149,9 +150,7 @@ class RuleSet:
     def match(self, events: list[Event]) -> list[Finding]:
         found = []
         for event in events:
-            sources = self._sources(event)
-            if not sources:
-                continue
+            sources = [*self._sources(event), ("", "")]  # a few rules name no log: any event may be theirs
             original = dict(event.data)
             original["EventID"] = str(event.event_id)
             original.setdefault("Channel", event.channel)
@@ -169,5 +168,8 @@ class RuleSet:
 
 @lru_cache(maxsize=1)
 def bundled() -> RuleSet:
-    with gzip.open(PACK, "rt", encoding="utf-8") as handle:
-        return RuleSet(json.load(handle))
+    documents = []
+    for pack in (PACK, EXTRA):
+        with gzip.open(pack, "rt", encoding="utf-8") as handle:
+            documents += json.load(handle)
+    return RuleSet(documents)

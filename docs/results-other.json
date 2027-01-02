@@ -1,0 +1,60 @@
+{
+ "zircolite_4.12.0_flagged": {
+  "EVTX-ATTACK-SAMPLES": 204,
+  "EVTX-to-MITRE-Attack": 153,
+  "Yamato": 10,
+  "DeepBlueCLI": 22,
+  "Parser samples": 11
+ },
+ "clean_machines_0.6": {
+  "win10-client": {
+   "events": 784156,
+   "critical": 0,
+   "high": 43,
+   "medium": 283,
+   "low": 139
+  },
+  "win11-client": {
+   "events": 1758102,
+   "critical": 0,
+   "high": 70,
+   "medium": 550,
+   "low": 272
+  },
+  "win11-client-2023": {
+   "events": 1794003,
+   "critical": 0,
+   "high": 100,
+   "medium": 3080,
+   "low": 690
+  },
+  "win2022-0-20348-azure": {
+   "events": 1450883,
+   "critical": 0,
+   "high": 1041,
+   "medium": 5155,
+   "low": 175
+  },
+  "win2022-ad": {
+   "events": 451934,
+   "critical": 0,
+   "high": 36,
+   "medium": 633,
+   "low": 110
+  },
+  "win2022-evtx": {
+   "events": 242133,
+   "critical": 0,
+   "high": 7,
+   "medium": 10,
+   "low": 64
+  },
+  "win7-x86": {
+   "events": 130028,
+   "critical": 0,
+   "high": 25,
+   "medium": 497,
+   "low": 54
+  }
+ }
+}

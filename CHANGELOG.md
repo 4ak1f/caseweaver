@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
+- Adds Yamato Security's own Hayabusa rules (medium and up), without four that were noisy on clean machines.
+- Fixed: a filter for a missing field also matched an empty one, which could hide a finding.
+- Fixed: rules that name no particular log were loaded but never run.
+- New measurements with charts on six public collections and clean-machine logs (docs/RESULTS.md).
 - An online sample on Vercel. Each visitor gets their own copy of the sample intrusion; uploads are refused there.
 
 ## 0.5.0

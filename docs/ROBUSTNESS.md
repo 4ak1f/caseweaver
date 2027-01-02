@@ -77,6 +77,8 @@ the slowest case opened in 0.7 s and nothing was wider than the screen.
 
 ## False alarms
 
+Measured with 0.5.0. The figures for the current version are in [RESULTS.md](RESULTS.md).
+
 Measured on GitHub by the **False positives** workflow (`scripts/benign.py`) on
 [NextronSystems/evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0), logs from clean
 Windows installations with ordinary software use. Every finding there is a false alarm, or at least something an analyst would have to

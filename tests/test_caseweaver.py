@@ -46,6 +46,15 @@ def test_sigma_conditions():
     assert hit({"x": {"A": None}, "condition": "x"}, B="2")
 
 
+def test_null_means_the_field_is_absent_not_empty():
+    # Sigma tells an empty value ('') from a missing one (null). Treating them alike let a filter
+    # hide a firewall rule added for any program, which Windows logs with an empty ApplicationPath.
+    detection = {"x": {"A": "1"}, "gone": {"Path": None}, "condition": "x and not gone"}
+    assert hit(detection, A="1", Path="")
+    assert hit(detection, A="1", Path="-")
+    assert not hit(detection, A="1")
+
+
 def test_unsupported_rules_are_refused_not_half_applied():
     with pytest.raises(Unsupported):
         compile_rule({"title": "t", "detection": {"s": {"A|expand": "%x%"}, "condition": "s"}})
@@ -153,3 +162,23 @@ def test_only_rules_whose_text_is_present_are_tried():
     event = Event(1, 1, "2026-01-01 00:00:00", "H", SYSMON, {"CommandLine": "whoami /all"})
     assert [r.title for r in rules.candidates(("process_creation", ""), event)] == ["whoami"]
     assert [f.rule.title for f in rules.match([event])] == ["whoami"]
+
+
+def test_yamato_rules_catch_what_sigma_alone_does_not():
+    hidden = Event(1, 4720, "2026-01-01 00:00:00", "dc", "Security",
+                   {"TargetUserName": "helper$", "SubjectUserName": "x"})
+    assert "Hidden User Account Created" in {f.rule.title for f in bundled().match([hidden])}
+
+
+def test_rules_noisy_on_clean_machines_are_left_out_and_every_rule_can_be_reached():
+    rules = [r for group in bundled().by_source.values() for r in group]
+    titles = {r.title for r in rules}
+    assert not titles & {"Raw Access Read", "Process Ran With High Privilege", "Proc Injection",
+                         "Possible Hidden Service Created"}
+    assert not [k for k in bundled().by_source if k[0] and k[1]]
+
+
+def test_a_rule_that_names_no_log_is_tried_on_every_log():
+    # Sigma's "Mimikatz Use" is written for any Windows log. It was loaded but never tried.
+    seen = Event(1, 7, "2026-01-01 00:00:00", "pc", "Some Product/Operational", {"Data": "sekurlsa::logonpasswords"})
+    assert "Mimikatz Use" in {f.rule.title for f in bundled().match([seen])}

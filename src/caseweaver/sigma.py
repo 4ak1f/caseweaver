@@ -146,9 +146,10 @@ def _field_test(key: str, raw: Any) -> Test:
     cased = "cased" in mods
     groups: list[list[Callable[[str], bool]]] = []
     required: list[Needs] = []  # per value: one of these must be in the field
+    absent = False  # null among the values: a missing field satisfies it, an empty one does not
     for value in values:
         if value is None:
-            groups.append([lambda s: s in ("", "-")])
+            absent = True
             required.append(None)
             continue
         if isinstance(value, bool):
@@ -179,8 +180,12 @@ def _field_test(key: str, raw: Any) -> Test:
         source = orig if cased else low
         if not name:  # a keyword: search every value
             return every(any(m(v) for v in source.values() for m in group) for group in groups)
-        value = source.get(name, "")
-        return every(any(m(value) for m in group) for group in groups)
+        value = source.get(name)
+        if value is None:
+            if absent:
+                return True
+            value = ""
+        return every(any(m(value) for m in group) for group in groups) if groups else False
 
     return _require(test, _one_of(required) if every is all else _any_of(required))
 

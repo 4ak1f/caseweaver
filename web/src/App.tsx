@@ -154,7 +154,7 @@ export function App() {
             <h2>Find the thread through an attack</h2>
             <Cloth />
             <div className="below">
-              <p>{HOSTED ? "CaseWeaver" : "Drop a Windows event log on this page. CaseWeaver"} checks it against 2,800 community detection rules and weaves the hits into one thread for each process, which you can replay.</p>
+              <p>{HOSTED ? "CaseWeaver" : "Drop a Windows event log on this page. CaseWeaver"} checks it against 2,900 community detection rules and weaves the hits into one thread for each process, which you can replay.</p>
               <div>
                 <button className="go" onClick={() => void run(() => call("/api/demo", "POST"))}>Load a sample intrusion</button>
                 {!HOSTED && <button onClick={add}>Open your own log</button>}

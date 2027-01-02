@@ -1,0 +1,1851 @@
+{
+ "EVTX-ATTACK-SAMPLES": {
+  "files": 278,
+  "events": 37364,
+  "flagged_low": 221,
+  "flagged_medium": 217,
+  "flagged_high": 167,
+  "cases": 371,
+  "tactic_of": 261,
+  "tactic_right": 120,
+  "seconds": 2.4,
+  "misses": [
+   {
+    "file": "Command and Control/DE_RDP_Tunneling_TerminalServices-RemoteConnectionManagerOperational_1149.evtx",
+    "events": 228,
+    "kinds": [
+     "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational:1155",
+     "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational:258",
+     "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational:1136",
+     "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational:261"
+    ]
+   },
+   {
+    "file": "Command and Control/bits_openvpn.evtx",
+    "events": 1537,
+    "kinds": [
+     "Microsoft-Windows-Bits-Client/Operational:61",
+     "Microsoft-Windows-Bits-Client/Operational:3",
+     "Microsoft-Windows-Bits-Client/Operational:59",
+     "Microsoft-Windows-Bits-Client/Operational:306"
+    ]
+   },
+   {
+    "file": "Credential Access/CA_4624_4625_LogonType2_LogonProc_chrome.evtx",
+    "events": 4,
+    "kinds": [
+     "Security:4624",
+     "Security:4625"
+    ]
+   },
+   {
+    "file": "Credential Access/CA_PetiPotam_etw_rpc_efsr_5_6.evtx",
+    "events": 29109,
+    "kinds": [
+     ":6",
+     ":5",
+     ":14",
+     ":1"
+    ]
+   },
+   {
+    "file": "Credential Access/LsassSilentProcessExit_process_exit_monitor_3001_lsass.evtx",
+    "events": 2,
+    "kinds": [
+     "Application:3001"
+    ]
+   },
+   {
+    "file": "Credential Access/MSSQL_multiple_failed_logon_EventID_18456.evtx",
+    "events": 10,
+    "kinds": [
+     "Application:18456"
+    ]
+   },
+   {
+    "file": "Credential Access/etw_rpc_zerologon.evtx",
+    "events": 415,
+    "kinds": [
+     ":6"
+    ]
+   },
+   {
+    "file": "Credential Access/sysmon_13_keylogger_directx.evtx",
+    "events": 6,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:13",
+     "Microsoft-Windows-Sysmon/Operational:1"
+    ]
+   },
+   {
+    "file": "Defense Evasion/DE_EventLog_Service_Crashed.evtx",
+    "events": 4,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1"
+    ]
+   },
+   {
+    "file": "Defense Evasion/DE_KernelDebug_and_TestSigning_ON_Security_4826.evtx",
+    "events": 6,
+    "kinds": [
+     "Security:4826"
+    ]
+   },
+   {
+    "file": "Defense Evasion/DE_WinEventLogSvc_Crash_System_7036.evtx",
+    "events": 6,
+    "kinds": [
+     "System:7036"
+    ]
+   },
+   {
+    "file": "Defense Evasion/DE_renamed_psexec_service_sysmon_17_18.evtx",
+    "events": 11,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:18",
+     "Microsoft-Windows-Sysmon/Operational:17"
+    ]
+   },
+   {
+    "file": "Defense Evasion/Win_4985_T1186_Process_Doppelganging.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4985"
+    ]
+   },
+   {
+    "file": "Defense Evasion/meterpreter_migrate_to_explorer_sysmon_8.evtx",
+    "events": 1,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:8"
+    ]
+   },
+   {
+    "file": "Defense Evasion/sysmon_10_1_ppid_spoofing.evtx",
+    "events": 5,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1",
+     "Microsoft-Windows-Sysmon/Operational:10"
+    ]
+   },
+   {
+    "file": "Discovery/4799_remote_local_groups_enumeration.evtx",
+    "events": 5,
+    "kinds": [
+     "Security:4799"
+    ]
+   },
+   {
+    "file": "Discovery/Discovery_Remote_System_NamedPipes_Sysmon_18.evtx",
+    "events": 20,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:18"
+    ]
+   },
+   {
+    "file": "Discovery/discovery_enum_shares_target_sysmon_3_18.evtx",
+    "events": 4,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:3",
+     "Microsoft-Windows-Sysmon/Operational:18"
+    ]
+   },
+   {
+    "file": "Discovery/discovery_local_user_or_group_windows_security_4799_4798.evtx",
+    "events": 3,
+    "kinds": [
+     "Security:4798",
+     "Security:4799"
+    ]
+   },
+   {
+    "file": "Discovery/discovery_meterpreter_ps_cmd_process_listing_sysmon_10.evtx",
+    "events": 52,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:10"
+    ]
+   },
+   {
+    "file": "Discovery/discovery_sysmon_18_Invoke_UserHunter_NetSessionEnum_DC-srvsvc.evtx",
+    "events": 1,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:18"
+    ]
+   },
+   {
+    "file": "Discovery/discovery_sysmon_3_Invoke_UserHunter_SourceMachine.evtx",
+    "events": 9,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:3"
+    ]
+   },
+   {
+    "file": "Execution/Exec_via_cpl_Application_Experience_EventID_17_ControlPanelApplet.evtx",
+    "events": 4,
+    "kinds": [
+     "Microsoft-Windows-Application-Experience/Program-Compatibility-Assistant:17"
+    ]
+   },
+   {
+    "file": "Execution/evasion_execution_imageload_wuauclt_lolbas.evtx",
+    "events": 3,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1",
+     "Microsoft-Windows-Sysmon/Operational:7"
+    ]
+   },
+   {
+    "file": "Execution/exec_driveby_cve-2018-15982_sysmon_1_10.evtx",
+    "events": 2,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1",
+     "Microsoft-Windows-Sysmon/Operational:10"
+    ]
+   },
+   {
+    "file": "Execution/exec_sysmon_1_lolbin_renamed_regsvr32_scrobj.evtx",
+    "events": 2,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1"
+    ]
+   },
+   {
+    "file": "Execution/revshell_cmd_svchost_sysmon_1.evtx",
+    "events": 4,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1"
+    ]
+   },
+   {
+    "file": "Execution/temp_scheduled_task_4698_4699.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4698",
+     "Security:4699"
+    ]
+   },
+   {
+    "file": "Execution/windows_bits_4_59_60_lolbas desktopimgdownldr.evtx",
+    "events": 5,
+    "kinds": [
+     "Microsoft-Windows-Bits-Client/Operational:3",
+     "Microsoft-Windows-Bits-Client/Operational:209",
+     "Microsoft-Windows-Bits-Client/Operational:59",
+     "Microsoft-Windows-Bits-Client/Operational:60"
+    ]
+   },
+   {
+    "file": "Lateral Movement/DFIR_RDP_Client_TimeZone_RdpCoreTs_104_example.evtx",
+    "events": 21,
+    "kinds": [
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:104"
+    ]
+   },
+   {
+    "file": "Lateral Movement/LM_5145_Remote_FileCopy.evtx",
+    "events": 869,
+    "kinds": [
+     "Security:5145"
+    ]
+   },
+   {
+    "file": "Lateral Movement/LM_NewShare_Added_Sysmon_12_13.evtx",
+    "events": 3,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:13",
+     "Microsoft-Windows-Sysmon/Operational:12"
+    ]
+   },
+   {
+    "file": "Lateral Movement/LM_REMCOM_5145_TargetHost.evtx",
+    "events": 30,
+    "kinds": [
+     "Security:5145"
+    ]
+   },
+   {
+    "file": "Lateral Movement/LM_Remote_Service01_5145_svcctl.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:5145"
+    ]
+   },
+   {
+    "file": "Lateral Movement/LM_WMI_4624_4688_TargetHost.evtx",
+    "events": 8,
+    "kinds": [
+     "Security:4624",
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "Lateral Movement/LM_dcom_shwnd_shbrwnd_mmc20_failed_traces_system_10016.evtx",
+    "events": 4,
+    "kinds": [
+     "System:10016"
+    ]
+   },
+   {
+    "file": "Lateral Movement/LM_sysmon_3_DCOM_ShellBrowserWindow_ShellWindows.evtx",
+    "events": 3,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:3"
+    ]
+   },
+   {
+    "file": "Lateral Movement/LM_sysmon_remote_task_src_powershell.evtx",
+    "events": 3,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:3",
+     "Microsoft-Windows-Sysmon/Operational:7"
+    ]
+   },
+   {
+    "file": "Lateral Movement/LM_winrm_target_wrmlogs_91_wsmanShellStarted_poorLog.evtx",
+    "events": 1,
+    "kinds": [
+     "Microsoft-Windows-WinRM/Operational:91"
+    ]
+   },
+   {
+    "file": "Lateral Movement/MSSQL_15281_xp_cmdshell_exec_failed_attempt.evtx",
+    "events": 1,
+    "kinds": [
+     "Application:15281"
+    ]
+   },
+   {
+    "file": "Lateral Movement/RemotePowerShell_MS_Windows-Remote_Management_EventID_169.evtx",
+    "events": 6,
+    "kinds": [
+     "Microsoft-Windows-WinRM/Operational:169",
+     "Microsoft-Windows-WinRM/Operational:193"
+    ]
+   },
+   {
+    "file": "Lateral Movement/dfir_rdpsharp_target_RdpCoreTs_168_68_131.evtx",
+    "events": 40,
+    "kinds": [
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:131",
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:168",
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:68"
+    ]
+   },
+   {
+    "file": "Lateral Movement/powercat_revShell_sysmon_1_3.evtx",
+    "events": 9,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1",
+     "Microsoft-Windows-Sysmon/Operational:10",
+     "Microsoft-Windows-Sysmon/Operational:3"
+    ]
+   },
+   {
+    "file": "Lateral Movement/sharprdp_sysmon_7_mstscax.dll.evtx",
+    "events": 4,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:7",
+     "Microsoft-Windows-Sysmon/Operational:1"
+    ]
+   },
+   {
+    "file": "Lateral Movement/smb_bi_auth_conn_spoolsample.evtx",
+    "events": 2,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:3"
+    ]
+   },
+   {
+    "file": "Other/emotet/exec_emotet_ps_4104.evtx",
+    "events": 1,
+    "kinds": [
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "Other/emotet/exec_emotet_ps_800_get-item.evtx",
+    "events": 1,
+    "kinds": [
+     "Windows PowerShell:800"
+    ]
+   },
+   {
+    "file": "Other/emotet/exec_emotet_ps_800_invoke-item.evtx",
+    "events": 1,
+    "kinds": [
+     "Windows PowerShell:800"
+    ]
+   },
+   {
+    "file": "Other/emotet/exec_emotet_ps_800_new-item.evtx",
+    "events": 1,
+    "kinds": [
+     "Windows PowerShell:800"
+    ]
+   },
+   {
+    "file": "Other/emotet/exec_emotet_ps_800_new-object.evtx",
+    "events": 1,
+    "kinds": [
+     "Windows PowerShell:800"
+    ]
+   },
+   {
+    "file": "Other/emotet/exec_emotet_sysmon_1.evtx",
+    "events": 1,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1"
+    ]
+   },
+   {
+    "file": "Other/rdpcorets_148_mst120_bluekeep_rpdscan_full.evtx",
+    "events": 733,
+    "kinds": [
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:148",
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:72",
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:132",
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:227"
+    ]
+   },
+   {
+    "file": "Persistence/Persistence_Shime_Microsoft-Windows-Application-Experience_Program-Telemetry_500.evtx",
+    "events": 7,
+    "kinds": [
+     "Microsoft-Windows-Application-Experience/Program-Telemetry:500"
+    ]
+   },
+   {
+    "file": "Persistence/Persistence_Winsock_Catalog Change EventId_1.evtx",
+    "events": 2,
+    "kinds": [
+     "Microsoft-Windows-Winsock-WS2HELP/Operational:1"
+    ]
+   },
+   {
+    "file": "Persistence/persist_bitsadmin_Microsoft-Windows-Bits-Client-Operational.evtx",
+    "events": 6,
+    "kinds": [
+     "Microsoft-Windows-Bits-Client/Operational:3",
+     "Microsoft-Windows-Bits-Client/Operational:59",
+     "Microsoft-Windows-Bits-Client/Operational:60"
+    ]
+   },
+   {
+    "file": "Privilege Escalation/PrivEsc_SeImpersonatePriv_enabled_back_for_upnp_localsvc_4698.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4698",
+     "Security:4699"
+    ]
+   },
+   {
+    "file": "Privilege Escalation/UACME_59_Sysmon.evtx",
+    "events": 7,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:10",
+     "Microsoft-Windows-Sysmon/Operational:1"
+    ]
+   },
+   {
+    "file": "Privilege Escalation/privesc_spoolfool_mahdihtm_sysmon_1_11_7_13.evtx",
+    "events": 4,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1",
+     "Microsoft-Windows-Sysmon/Operational:11",
+     "Microsoft-Windows-Sysmon/Operational:13",
+     "Microsoft-Windows-Sysmon/Operational:7"
+    ]
+   },
+   {
+    "file": "Privilege Escalation/sysmon_13_1_12_11_perfmonUACBypass.evtx",
+    "events": 5,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1",
+     "Microsoft-Windows-Sysmon/Operational:13",
+     "Microsoft-Windows-Sysmon/Operational:11",
+     "Microsoft-Windows-Sysmon/Operational:12"
+    ]
+   },
+   {
+    "file": "Privilege Escalation/win10_4703_SeDebugPrivilege_enabled.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4703"
+    ]
+   },
+   {
+    "file": "UACME_59_Sysmon.evtx",
+    "events": 7,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:10",
+     "Microsoft-Windows-Sysmon/Operational:1"
+    ]
+   }
+  ]
+ },
+ "Security-Datasets": {
+  "files": 108,
+  "events": 751997,
+  "flagged_low": 103,
+  "flagged_medium": 102,
+  "flagged_high": 84,
+  "cases": 339,
+  "tactic_of": 108,
+  "tactic_right": 89,
+  "technique_of": 108,
+  "technique_right": 63,
+  "seconds": 137.2,
+  "misses": [
+   {
+    "file": "SDWIN-190319020729/empire_shell_net_local_users_2020-09-21192606.json",
+    "events": 1907,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:10",
+     "Microsoft-Windows-Sysmon/Operational:7",
+     "Microsoft-Windows-Sysmon/Operational:12",
+     "Windows PowerShell:800"
+    ]
+   },
+   {
+    "file": "SDWIN-200805034820/covenant_sc_query_dcerpc_smb_svcctl_2020-08-05034820.json",
+    "events": 629,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:10",
+     "Microsoft-Windows-Sysmon/Operational:13",
+     "Microsoft-Windows-Sysmon/Operational:7",
+     "Security:5156"
+    ]
+   },
+   {
+    "file": "SDWIN-200806012009/covenant_sharpsc_query_dcerpc_smb_svcctl_2020-08-06012009.json",
+    "events": 349,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:7",
+     "Security:5156",
+     "Microsoft-Windows-Sysmon/Operational:10",
+     "Microsoft-Windows-Sysmon/Operational:12"
+    ]
+   },
+   {
+    "file": "SDWIN-200806015757/covenant_copy_smb_CreateRequest_2020-09-22145302.json",
+    "events": 506,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:12",
+     "Microsoft-Windows-Sysmon/Operational:10",
+     "Microsoft-Windows-Sysmon/Operational:13",
+     "Security:5158"
+    ]
+   },
+   {
+    "file": "SDWIN-200806022635/covenant_sharpsc_create_dcerpc_smb_svcctl_2020-08-06022635.json",
+    "events": 3390,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:10",
+     "Microsoft-Windows-Sysmon/Operational:7",
+     "Microsoft-Windows-Sysmon/Operational:12",
+     "Security:5156"
+    ]
+   },
+   {
+    "file": "SDWIN-210427020247/aadinternals_export_adfsdatabaseconfig_remotely_2021-04-27040833.json",
+    "events": 285,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:7",
+     "Microsoft-Windows-Sysmon/Operational:12",
+     "Security:5156",
+     "Security:5158"
+    ]
+   }
+  ]
+ },
+ "EVTX-to-MITRE-Attack": {
+  "files": 293,
+  "events": 12812,
+  "flagged_low": 179,
+  "flagged_medium": 162,
+  "flagged_high": 117,
+  "cases": 245,
+  "tactic_of": 280,
+  "tactic_right": 105,
+  "technique_of": 279,
+  "technique_right": 71,
+  "seconds": 3.1,
+  "misses": [
+   {
+    "file": "Antivirus/ID1151-Defender health status.evtx",
+    "events": 455,
+    "kinds": [
+     "Microsoft-Windows-Windows Defender/Operational:1151"
+    ]
+   },
+   {
+    "file": "EVTX_full_APT_attack_steps/ID4720,4698-Fortinet APT group abuse on Windows.evtx",
+    "events": 3,
+    "kinds": [
+     "Security:4720",
+     "Security:4698"
+    ]
+   },
+   {
+    "file": "TA0001-Initial access/T1078-Valid accounts/ID1149-RDP success logins to multiple hosts.evtx",
+    "events": 11,
+    "kinds": [
+     "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational:1149"
+    ]
+   },
+   {
+    "file": "TA0001-Initial access/T1078-Valid accounts/ID33205-SQL Server failed login with disabled SA account.evtx",
+    "events": 2,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0001-Initial access/T1078-Valid accounts/ID4625-failed login with denied access due to account restriction.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4625"
+    ]
+   },
+   {
+    "file": "TA0002-Execution/T1053.005-Scheduled Task/ID4688-Scheduled task creation.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0002-Execution/T1053.005-Scheduled Task/ID4698-4699-Fast created & deleted task by ATexec (susp. arg.).evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4698",
+     "Security:4699"
+    ]
+   },
+   {
+    "file": "TA0002-Execution/T1053.005-Scheduled Task/ID4698-4699-Fast created & deleted task by SMBexec (sups. arg.).evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4698",
+     "Security:4699"
+    ]
+   },
+   {
+    "file": "TA0002-Execution/T1053.005-Scheduled Task/ID5145-Remote schedule task creation (ATexec).evtx",
+    "events": 4,
+    "kinds": [
+     "Security:5145"
+    ]
+   },
+   {
+    "file": "TA0002-Execution/T1059.001-PowerShell/ID800-4103-Interactive PipeShell over named pipe (server and client).evtx",
+    "events": 30,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0002-Execution/T1569.002-Service execution/ID5145-remote service creation over SMB.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:5145"
+    ]
+   },
+   {
+    "file": "TA0002-Execution/T1569.002-Service execution/ID5145-service massive remote creation via named pipe - Tchopper.evtx",
+    "events": 246,
+    "kinds": [
+     "Security:5145"
+    ]
+   },
+   {
+    "file": "TA0002-Execution/T1569.002-Service execution/ID7009-Service deployment time out (meterpreter).evtx",
+    "events": 3,
+    "kinds": [
+     "System:7009"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID33205-SQL Server member added to database role.evtx",
+    "events": 1,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID33205-SQL Server user linked to a database.evtx",
+    "events": 1,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID4732-DNSadmin new member added.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4732"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID4738-Account is sensitive and cannot be delegated.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4738"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID4738-Account with password not required.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4738"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID4738-Password cannot be changed.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4738"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID4738-Password never expires.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4738"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID4742,5136-Enable Trust this computer for delegation (to any service, Kerberos only).evtx",
+    "events": 3,
+    "kinds": [
+     "Security:5136",
+     "Security:4742"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID4742,5136-SPN set on computer account.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4742",
+     "Security:5136"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID4756-Exchange admin group change.evtx",
+    "events": 15,
+    "kinds": [
+     "Security:4756"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID4781-4738-User renamed to admin or likely.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4738",
+     "Security:4781"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1098.xxx-Account manipulation/ID5136-4662 AD object owner changed.evtx",
+    "events": 9,
+    "kinds": [
+     "Security:4662",
+     "Security:5136",
+     "Security:4738"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1136-Create account/ID33205-SQL Server Disabled SA user activated.evtx",
+    "events": 1,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1136-Create account/ID33205-SQL Server local user created.evtx",
+    "events": 1,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1136-Create account/ID4720-4726 Fast created-deleted user.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4720",
+     "Security:4726"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1136-Create account/ID4720-Admin like user created.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4720"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1136-Create account/ID4720-Local user created.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4720",
+     "Security:4732"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1136-Create account/ID4722-Guest account activated.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4722"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1136-Create account/ID4741-Computer account created with privileges.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4741"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1136-Create account/ID4742-4743-Fast created & deleted computer account.evtx",
+    "events": 3,
+    "kinds": [
+     "Security:4742",
+     "Security:4743"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1197-BITS jobs/ID3-59-60-BITS job created.evtx",
+    "events": 5,
+    "kinds": [
+     "Microsoft-Windows-Bits-Client/Operational:3",
+     "Microsoft-Windows-Bits-Client/Operational:310",
+     "Microsoft-Windows-Bits-Client/Operational:59",
+     "Microsoft-Windows-Bits-Client/Operational:60"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1197-BITS jobs/ID60-High volume file downloaded with BITS.evtx",
+    "events": 6,
+    "kinds": [
+     "Microsoft-Windows-Bits-Client/Operational:3",
+     "Microsoft-Windows-Bits-Client/Operational:5",
+     "Microsoft-Windows-Bits-Client/Operational:59",
+     "Microsoft-Windows-Bits-Client/Operational:60"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1505-Server Software Component/ID11-Exchange transport config modified.evtx",
+    "events": 1,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:11"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1505.001-SQL Stored Procedures/ID11715-SQL Server started in single mode for psw recovery.evtx",
+    "events": 1,
+    "kinds": [
+     "Application:17115"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1505.001-SQL Stored Procedures/ID15457-SQL server CLR lateral movement.evtx",
+    "events": 2,
+    "kinds": [
+     "Application:15457"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1505.001-SQL Stored Procedures/ID4688-SQL Server started in single mode for psw recovery.evtx",
+    "events": 4,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1505.001-SQL Stored Procedures/ID4688-sqlcmd tool abuse in SQL Server.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID4688-Command SC to create service on remote host.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID4688-Service created (command).evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID4688-Service permissions modified (registry).evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID800-4103-4104-Service abuse with Failure Command.evtx",
+    "events": 10,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID800-4103-4104-Service abuse with malicious path.evtx",
+    "events": 10,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1543.003-Create or Modify System Process-Windows Service/ID800-4103-4104-Service creation (PowerShell).evtx",
+    "events": 8,
+    "kinds": [
+     "Microsoft-Windows-PowerShell/Operational:4104",
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1546-Event Triggered Execution/ID5136-AdminSDholder backdoor obfuscation (via localizationDisplayId).evtx",
+    "events": 4,
+    "kinds": [
+     "Security:5136"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1546-Event Triggered Execution/ID5136-AdminSDholder permissions changed.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:5136"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1546-Event Triggered Execution/ID800-4103-4104-WMI registration via PowerLurk.evtx",
+    "events": 10,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1547-Boot or Logon Autostart Execution/ID12-LSA Protect mode enabled RunAsPPL.evtx",
+    "events": 3,
+    "kinds": [
+     "System:14",
+     "System:12"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1547-Boot or Logon Autostart Execution/ID4622-New SSP loaded in LSA (only legitim).evtx",
+    "events": 420,
+    "kinds": [
+     "Security:4622"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1547-Boot or Logon Autostart Execution/ID4664-symbolic link created.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4664"
+    ]
+   },
+   {
+    "file": "TA0003-Persistence/T1574-Hijack Execution Flow/ID800-4103-4104-Print spooler privilege escalation (CVE-2020-1048).evtx",
+    "events": 10,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0004-Privilege Escalation/T1068-Exploitation for Privilege Escalation/ID4673-Privilege SeMachineAccountPrivilege called.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4673"
+    ]
+   },
+   {
+    "file": "TA0004-Privilege Escalation/T1134-Access Token Manipulation/ID4704-4705-User righ assigned to account.evtx",
+    "events": 11,
+    "kinds": [
+     "Security:4705",
+     "Security:4704"
+    ]
+   },
+   {
+    "file": "TA0004-Privilege Escalation/T1134-Access Token Manipulation/ID4717-4718-System security granded to account.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4717",
+     "Security:4718"
+    ]
+   },
+   {
+    "file": "TA0004-Privilege Escalation/T1484.001-Domain Policy Modification-Group Policy Modification/ID5136-4662 sensitive GPO edited.evtx",
+    "events": 11,
+    "kinds": [
+     "Security:4662",
+     "Security:5136"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1027-Obfuscated Files or Information/ID400-800-CrackMapExec payload execution.evtx",
+    "events": 13,
+    "kinds": [
+     "Windows PowerShell:600",
+     "Windows PowerShell:800",
+     "Windows PowerShell:400",
+     "Windows PowerShell:403"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1027-Obfuscated Files or Information/ID4688-Obfuscated payload transfer via service name - Tchopper.evtx",
+    "events": 735,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1070.006-Timestomp/ID4616-system time changed.evtx",
+    "events": 8,
+    "kinds": [
+     "Security:4616"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1078.002-Valid accounts-Domain accounts/ID4964-Login of a member of a special group.evtx",
+    "events": 8,
+    "kinds": [
+     "Security:4964"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1112-Modify registry/ID11,13-SMBexec service registration.evtx",
+    "events": 4,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:13",
+     "Microsoft-Windows-Sysmon/Operational:11"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1202- Indirect Command Execution/ID9-WSL module installation (KBC).evtx",
+    "events": 182,
+    "kinds": [
+     "Setup:1",
+     "Setup:2",
+     "Setup:4",
+     "Setup:8"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1207-Rogue domain controller/ID5137-Fake domain controller registration (DCshadow).evtx",
+    "events": 1,
+    "kinds": [
+     "Security:5137"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1222.001-File and Directory Permissions Modification/ID5124-OCSP security settings changed.evtx",
+    "events": 7,
+    "kinds": [
+     "Security:5123",
+     "Security:5121",
+     "Security:5120",
+     "Security:5124"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1222.001-File and Directory Permissions Modification/ID5136-Permission change on OU by computer.evtx",
+    "events": 3,
+    "kinds": [
+     "Security:5136",
+     "Security:4662"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1222.001-File and Directory Permissions Modification/ID5136-Permission change on OU by user.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:5136"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1222.001-File and Directory Permissions Modification/ID5136-Permissions changed on a GPO.evtx",
+    "events": 3,
+    "kinds": [
+     "Security:5136",
+     "Security:4662"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1222.001-File and Directory Permissions Modification/ID5143-File share permissions changed.evtx",
+    "events": 4,
+    "kinds": [
+     "Security:5145",
+     "Security:5143"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1555.004-Windows Credential Manager/ID 5376, 5379, 5382, 5381, 5382 credential manager and vault.evtx",
+    "events": 15,
+    "kinds": [
+     "Security:5381",
+     "Security:5379",
+     "Security:5376",
+     "Security:5382"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.001-Impair Defenses-Disable or Modify tool/ID1-SYSMON driver unload (FilterManager).evtx",
+    "events": 1,
+    "kinds": [
+     "System:1"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.001-Impair Defenses-Disable or Modify tool/ID13-Defender service configuration disabled.evtx",
+    "events": 2,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:13"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.001-Impair Defenses-Disable or Modify tool/ID4688-Defender critical features disabled (command).evtx",
+    "events": 9,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.001-Impair Defenses-Disable or Modify tool/ID8-Module Virtualization disabled (Credential Guard).evtx",
+    "events": 32,
+    "kinds": [
+     "Setup:8",
+     "Setup:10",
+     "Setup:7",
+     "Setup:9"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.001-Impair Defenses-Disable or Modify tool/ID800-4103-4104 Defender default action allow any (PowerShell).evtx",
+    "events": 10,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.002-Disable Windows Event Logging/ID33205-SQL Server Database audit specification deleted.evtx",
+    "events": 4,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.002-Disable Windows Event Logging/ID33205-SQL Server Database audit specification disabled.evtx",
+    "events": 2,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.002-Disable Windows Event Logging/ID4739-Domain policy changed by non system account.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4739"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.002-Disable Windows Event Logging/ID4885,4876,4877,5123,5124-ADCS PKI OCSP.evtx",
+    "events": 13,
+    "kinds": [
+     "Security:5124",
+     "Security:5123",
+     "Security:4876",
+     "Security:4877"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.002-Disable Windows Event Logging/ID4908-Special group table changed.evtx",
+    "events": 4,
+    "kinds": [
+     "Security:4908"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.002-Disable Windows Event Logging/ID541-DNS server auditing changed.evtx",
+    "events": 6,
+    "kinds": [
+     "Microsoft-Windows-DNSServer/Audit:541"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.004-Impair Defenses-Disable or Modify System Firewall/ID2003-4950-Firewall disabled.evtx",
+    "events": 6,
+    "kinds": [
+     "Microsoft-Windows-Windows Firewall With Advanced Security/Firewall:2003",
+     "Security:4950"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1562.004-Impair Defenses-Disable or Modify System Firewall/ID2004-New firewall rule created by PowerShell.evtx",
+    "events": 1,
+    "kinds": [
+     "Microsoft-Windows-Windows Firewall With Advanced Security/Firewall:2004"
+    ]
+   },
+   {
+    "file": "TA0005-Defense Evasion/T1564-Hide artifacts/ID4688-Linux Subsystem installation (WSL).evtx",
+    "events": 9,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1003-Credential dumping/ID4663-Task Manager used to dump LSASS process.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4663"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1003-Credential dumping/ID4688-Diskshadow abuse.evtx",
+    "events": 4,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1003-Credential dumping/ID4688-Task Manager access indicator for potential LSASS dump.evtx",
+    "events": 9,
+    "kinds": [
+     "Security:4688"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1003-Credential dumping/ID4756-Exchange critical group change (DCsync).evtx",
+    "events": 3,
+    "kinds": [
+     "Security:4756"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID 4776,4625-AccountRestore local bruteforce.evtx",
+    "events": 16,
+    "kinds": [
+     "Security:4625"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID18456-SQL Server failed login because only Windows auth.evtx",
+    "events": 6,
+    "kinds": [
+     "Application:18456"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID33205-SQL Server failed login because only Windows auth.evtx",
+    "events": 6,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID33205-SQL Server failed login with SA wrong password.evtx",
+    "events": 27,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID33205-SQL Server failed login with non existing accounts.evtx",
+    "events": 72,
+    "kinds": [
+     "Application:33205"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID4-OpenSSH brutforce with non existing users (sshd logs).evtx",
+    "events": 7,
+    "kinds": [
+     "OpenSSH/Operational:4"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID4-OpenSSH brutforce with valid users.evtx",
+    "events": 7,
+    "kinds": [
+     "OpenSSH/Operational:4"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID4625-OpenSSH brutforce with valid users.evtx",
+    "events": 11,
+    "kinds": [
+     "Security:4625",
+     "Security:4688",
+     "Security:4648",
+     "Security:4624"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID4768-4771-Kerberos brutforce with non existing users.evtx",
+    "events": 52,
+    "kinds": [
+     "Security:4768",
+     "Security:4771"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID4768-4771-Kerberos user enumeration (Kerbrute).evtx",
+    "events": 42,
+    "kinds": [
+     "Security:4771",
+     "Security:4768"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1110.xxx-Brut force/ID4771-Kerberos brutforce with valid user.evtx",
+    "events": 54,
+    "kinds": [
+     "Security:4771"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1557-Man in the middle/ID515-DNS entry created with wildcard.evtx",
+    "events": 1,
+    "kinds": [
+     "Microsoft-Windows-DNSServer/Audit:515"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1558-Steal or Forge Kerberos Tickets/ID4624-Success login with Golden ticket.evtx",
+    "events": 10,
+    "kinds": [
+     "Security:4624"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1558-Steal or Forge Kerberos Tickets/ID4768-4769-Kerberos host ticket without a trailing $.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4768",
+     "Security:4769"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1558-Steal or Forge Kerberos Tickets/ID4769-Golden ticket issued.evtx",
+    "events": 10,
+    "kinds": [
+     "Security:4769"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1649- Steal or Forge Authentication Certificates/ID 4882 - ADCS ESC 7.evtx",
+    "events": 1,
+    "kinds": [
+     "Security:4882"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1649- Steal or Forge Authentication Certificates/ID 4886-4887 - ADCS ESC 1.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:4886",
+     "Security:4887"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1649- Steal or Forge Authentication Certificates/ID 4886-4887 - ADCS ESC 2.evtx",
+    "events": 4,
+    "kinds": [
+     "Security:4886",
+     "Security:4887"
+    ]
+   },
+   {
+    "file": "TA0006-Credential Access/T1649- Steal or Forge Authentication Certificates/ID 4886-4887 - ADCS ESC 3.evtx",
+    "events": 4,
+    "kinds": [
+     "Security:4886",
+     "Security:4887"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1018-Remote System Discovery/ID5145-DNS hosts files access via network share.evtx",
+    "events": 6,
+    "kinds": [
+     "Security:5145"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1046-Network Service Scanning/ID131-RDP brutforce (no user info).evtx",
+    "events": 154,
+    "kinds": [
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:131"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1046-Network Service Scanning/ID4624-Anonymous login with domain specified (DonPapi).evtx",
+    "events": 15,
+    "kinds": [
+     "Security:4624"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1069-Permission Groups Discovery/ID4662-Domain group enumeration CME.evtx",
+    "events": 80,
+    "kinds": [
+     "Security:4662"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1069-Permission Groups Discovery/ID4799-4624-Local admin group enumerated by SharpHound.evtx",
+    "events": 55,
+    "kinds": [
+     "Security:4624",
+     "Security:4799"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1069-Permission Groups Discovery/ID800-4103-4104-Domain group discovery via PowerShell.evtx",
+    "events": 10,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1069-Permission Groups Discovery/ID800-4103-4104-Local group discovery via PowerShell.evtx.evtx",
+    "events": 10,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1087-Account discovery/ID4769-Kerberos TGS host enumeration (Bloodhound).evtx",
+    "events": 24,
+    "kinds": [
+     "Security:4769"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1087-Account discovery/ID600-Active Directory module called by PowerShell.evtx",
+    "events": 1,
+    "kinds": [
+     "Windows PowerShell:600"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1087-Account discovery/ID800 - SPN discovery (PowerShell).evtx",
+    "events": 21,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Windows PowerShell:600",
+     "Windows PowerShell:400"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1135.xxx-Network Share Discovery/ID5140-5145-Bloodhound-SharpHound enumeration via SMB.evtx",
+    "events": 91,
+    "kinds": [
+     "Security:5145",
+     "Security:5140",
+     ":111"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1135.xxx-Network Share Discovery/ID5140-Failed ADMIN$ share access.evtx",
+    "events": 8,
+    "kinds": [
+     "Security:5140"
+    ]
+   },
+   {
+    "file": "TA0007-Discovery/T1482-Domain Trust Discovery/ID800,4103,4104-Active Directory Forest PowerShell class.evtx",
+    "events": 8,
+    "kinds": [
+     "Windows PowerShell:800",
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0008-Lateral Movement/T1021.002-SMB Windows Admin Shares/ID5140-ADMIN$ share connection with Golden ticket.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:5140"
+    ]
+   },
+   {
+    "file": "TA0008-Lateral Movement/T1021.002-SMB Windows Admin Shares/ID5142- New file share created.evtx",
+    "events": 4,
+    "kinds": [
+     "Security:5145",
+     "Security:5142"
+    ]
+   },
+   {
+    "file": "TA0008-Lateral Movement/T1021.002-SMB Windows Admin Shares/ID5142-5143-Mimispool print share created and modified.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:5142",
+     "Security:5143"
+    ]
+   },
+   {
+    "file": "TA0008-Lateral Movement/T1021.002-SMB Windows Admin Shares/ID5145-remote shell execution via SMB admin share.evtx",
+    "events": 2,
+    "kinds": [
+     "Security:5145"
+    ]
+   },
+   {
+    "file": "TA0008-Lateral Movement/T1021.003-Distributed Component Object Model (DCOM)/ID4103,4104-DCOMexec native via PowerShell.evtx",
+    "events": 5,
+    "kinds": [
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0008-Lateral Movement/T1021.004-Remote Service SSH/ID4103-4104-OpenSSH server activation and config.evtx",
+    "events": 240,
+    "kinds": [
+     "Microsoft-Windows-PowerShell/Operational:4103",
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   },
+   {
+    "file": "TA0008-Lateral Movement/T1021.006-Windows Remote Management/ID4656-WS Management listener enumeration.evtx",
+    "events": 29,
+    "kinds": [
+     "Security:4656"
+    ]
+   },
+   {
+    "file": "TA0008-Lateral Movement/WSUS Remote Code Execution (CVE-2025-59287 filtered.evtx",
+    "events": 672,
+    "kinds": [
+     "Application:12072",
+     "Application:1309"
+    ]
+   },
+   {
+    "file": "TA0011-Command and Control/T1090-Proxy/ID5600-proxy configuration changed.evtx",
+    "events": 10,
+    "kinds": [
+     "Microsoft-Windows-WinINet-Config/ProxyConfigChanged:5600"
+    ]
+   },
+   {
+    "file": "TA0040-Impact/T1486-Data Encrypted for Impact/ID 768,775,793,796,817,840-BitLocker encryption activated.evtx",
+    "events": 32,
+    "kinds": [
+     "Microsoft-Windows-BitLocker/BitLocker Management:4122",
+     "Microsoft-Windows-BitLocker/BitLocker Management:817",
+     "Microsoft-Windows-BitLocker/BitLocker Management:775",
+     "Microsoft-Windows-BitLocker/BitLocker Management:793"
+    ]
+   },
+   {
+    "file": "TA0040-Impact/T1565-Data manipulation/ID11-DNS hosts files modified.evtx",
+    "events": 1,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:11"
+    ]
+   }
+  ]
+ },
+ "Yamato": {
+  "files": 16,
+  "events": 279,
+  "flagged_low": 13,
+  "flagged_medium": 12,
+  "flagged_high": 9,
+  "cases": 20,
+  "seconds": 0.0,
+  "misses": [
+   {
+    "file": "IntialAccess/ValidAccounts/ID21-25 RDP Logon Logoff Reconnect.evtx",
+    "events": 76,
+    "kinds": [
+     "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational:34",
+     "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational:40",
+     "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational:24",
+     "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational:41"
+    ]
+   },
+   {
+    "file": "IntialAccess/ValidAccounts/ID302 RDS Gateway Logon Logoff.evtx",
+    "events": 16,
+    "kinds": [
+     "Microsoft-Windows-TerminalServices-Gateway/Operational:312",
+     "Microsoft-Windows-TerminalServices-Gateway/Operational:303",
+     "Microsoft-Windows-TerminalServices-Gateway/Operational:200",
+     "Microsoft-Windows-TerminalServices-Gateway/Operational:300"
+    ]
+   },
+   {
+    "file": "Persistence/SharpEventPersistHiddenShellcode.evtx",
+    "events": 1,
+    "kinds": [
+     "Key Management Service:1337"
+    ]
+   },
+   {
+    "file": "Persistence/T1197_BitsClient.evtx",
+    "events": 7,
+    "kinds": [
+     "Microsoft-Windows-Bits-Client/Operational:306",
+     "Microsoft-Windows-Bits-Client/Operational:3",
+     "Microsoft-Windows-Bits-Client/Operational:310",
+     "Microsoft-Windows-Bits-Client/Operational:59"
+    ]
+   }
+  ]
+ },
+ "DeepBlueCLI": {
+  "files": 25,
+  "events": 29732,
+  "flagged_low": 24,
+  "flagged_medium": 24,
+  "flagged_high": 22,
+  "cases": 122,
+  "seconds": 3.3,
+  "misses": [
+   {
+    "file": "evtx/Powershell-Invoke-Obfuscation-encoding-menu.evtx",
+    "events": 66,
+    "kinds": [
+     "Microsoft-Windows-PowerShell/Operational:4104"
+    ]
+   }
+  ]
+ },
+ "Parser samples": {
+  "files": 36,
+  "events": 100424,
+  "flagged_low": 15,
+  "flagged_medium": 15,
+  "flagged_high": 10,
+  "cases": 94,
+  "unread": 1,
+  "seconds": 6.7,
+  "misses": [
+   {
+    "file": "2-system-Microsoft-Windows-LiveId%4Operational.evtx",
+    "events": 399,
+    "kinds": [
+     "Microsoft-Windows-LiveId/Operational:6116",
+     "Microsoft-Windows-LiveId/Operational:6117",
+     "Microsoft-Windows-LiveId/Operational:6115",
+     "Microsoft-Windows-LiveId/Operational:2024"
+    ]
+   },
+   {
+    "file": "2-vss_0-Microsoft-Windows-RemoteDesktopServices-RdpCoreTS%4Operational.evtx",
+    "events": 1182,
+    "kinds": [
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:72",
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:148",
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:103",
+     "Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational:140"
+    ]
+   },
+   {
+    "file": "2-vss_0-Microsoft-Windows-TerminalServices-RemoteConnectionManager%4Operational.evtx",
+    "events": 293,
+    "kinds": [
+     "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational:261",
+     "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational:1149"
+    ]
+   },
+   {
+    "file": "Application_no_crc32.evtx",
+    "events": 17,
+    "kinds": [
+     "Application:1003",
+     "Application:1",
+     "Application:15",
+     "Application:6000"
+    ]
+   },
+   {
+    "file": "E_ShadowCopy6_windows_system32_winevt_logs_Microsoft-Windows-CAPI2%4Operational.evtx",
+    "events": 459,
+    "kinds": [
+     "Microsoft-Windows-CAPI2/Operational:41",
+     "Microsoft-Windows-CAPI2/Operational:40",
+     "Microsoft-Windows-CAPI2/Operational:30",
+     "Microsoft-Windows-CAPI2/Operational:11"
+    ]
+   },
+   {
+    "file": "E_Windows_system32_winevt_logs_Microsoft-Windows-CAPI2%4Operational.evtx",
+    "events": 340,
+    "kinds": [
+     "Microsoft-Windows-CAPI2/Operational:40",
+     "Microsoft-Windows-CAPI2/Operational:41",
+     "Microsoft-Windows-CAPI2/Operational:10",
+     "Microsoft-Windows-CAPI2/Operational:11"
+    ]
+   },
+   {
+    "file": "E_Windows_system32_winevt_logs_Microsoft-Windows-Shell-Core%4Operational.evtx",
+    "events": 1146,
+    "kinds": [
+     "Microsoft-Windows-Shell-Core/Operational:62170",
+     "Microsoft-Windows-Shell-Core/Operational:62171",
+     "Microsoft-Windows-Shell-Core/Operational:28115",
+     "Microsoft-Windows-Shell-Core/Operational:62144"
+    ]
+   },
+   {
+    "file": "MSExchange_Management_wec.evtx",
+    "events": 1,
+    "kinds": [
+     "MSExchange Management:1"
+    ]
+   },
+   {
+    "file": "Microsoft-Windows-HelloForBusiness%4Operational.evtx",
+    "events": 6,
+    "kinds": [
+     ":0",
+     "Microsoft-Windows-HelloForBusiness/Operational:5520",
+     "Microsoft-Windows-HelloForBusiness/Operational:3054",
+     "Microsoft-Windows-HelloForBusiness/Operational:7210"
+    ]
+   },
+   {
+    "file": "Microsoft-Windows-LanguagePackSetup%4Operational.evtx",
+    "events": 17,
+    "kinds": [
+     "Microsoft-Windows-LanguagePackSetup/Operational:4000",
+     "Microsoft-Windows-LanguagePackSetup/Operational:4001",
+     ":4000"
+    ]
+   },
+   {
+    "file": "issue_201.evtx",
+    "events": 1,
+    "kinds": [
+     "MSExchange Management:1"
+    ]
+   },
+   {
+    "file": "mta/classic.evtx",
+    "events": 4,
+    "kinds": [
+     "Application:1000",
+     "Application:1001",
+     "Application:1002",
+     "Application:42"
+    ]
+   },
+   {
+    "file": "mta/custom-merged.evtx",
+    "events": 142,
+    "kinds": [
+     "MtaTest-Provider/Operational:1",
+     "MtaTest-Provider/Admin:5",
+     "MtaTest-Provider/Operational:2",
+     "MtaTest-Provider/Operational:3"
+    ]
+   },
+   {
+    "file": "mta/custom.evtx",
+    "events": 137,
+    "kinds": [
+     "MtaTest-Provider/Operational:1",
+     "MtaTest-Provider/Operational:2",
+     "MtaTest-Provider/Operational:3",
+     "MtaTest-Provider/Operational:4"
+    ]
+   },
+   {
+    "file": "mta/setup-export.evtx",
+    "events": 239,
+    "kinds": [
+     "Setup:1",
+     "Setup:2",
+     "Setup:4",
+     "Setup:8"
+    ]
+   },
+   {
+    "file": "mta/sysmon-sample.evtx",
+    "events": 20,
+    "kinds": [
+     "Microsoft-Windows-Sysmon/Operational:1",
+     "Microsoft-Windows-Sysmon/Operational:10"
+    ]
+   },
+   {
+    "file": "mta/system-runner.evtx",
+    "events": 50,
+    "kinds": [
+     "System:7036",
+     "System:16",
+     "System:1281",
+     "System:3"
+    ]
+   },
+   {
+    "file": "sample-with-irregular-bool-values.evtx",
+    "events": 3028,
+    "kinds": [
+     "Microsoft-Windows-GroupPolicy/Operational:5320",
+     "Microsoft-Windows-GroupPolicy/Operational:5351",
+     "Microsoft-Windows-GroupPolicy/Operational:4117",
+     "Microsoft-Windows-GroupPolicy/Operational:5117"
+    ]
+   },
+   {
+    "file": "sample-with-zero-data-size-event.evtx",
+    "events": 2,
+    "kinds": [
+     "System:6011",
+     "System:6009"
+    ]
+   },
+   {
+    "file": "sample_with_a_bad_chunk_magic.evtx",
+    "events": 243,
+    "kinds": [
+     "Microsoft-Windows-AppXDeployment/Operational:325"
+    ]
+   },
+   {
+    "file": "windows/types.evtx",
+    "events": 140,
+    "kinds": [
+     "EvtxTypes-Provider/Operational:3",
+     "EvtxTypes-Provider/Operational:7",
+     "EvtxTypes-Provider/Operational:9",
+     "EvtxTypes-Provider/Operational:8"
+    ]
+   }
+  ]
+ }
+}

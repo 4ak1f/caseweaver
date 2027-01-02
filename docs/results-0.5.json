@@ -1,0 +1,61 @@
+{
+ "EVTX-ATTACK-SAMPLES": {
+  "files": 278,
+  "events": 37364,
+  "flagged_low": 207,
+  "flagged_medium": 202,
+  "flagged_high": 154,
+  "cases": 333,
+  "tactic_of": 261,
+  "tactic_right": 119
+ },
+ "Security-Datasets": {
+  "files": 108,
+  "events": 751997,
+  "flagged_low": 103,
+  "flagged_medium": 99,
+  "flagged_high": 81,
+  "cases": 309,
+  "tactic_of": 108,
+  "tactic_right": 86,
+  "technique_of": 108,
+  "technique_right": 60
+ },
+ "EVTX-to-MITRE-Attack": {
+  "files": 293,
+  "events": 12812,
+  "flagged_low": 170,
+  "flagged_medium": 150,
+  "flagged_high": 107,
+  "cases": 204,
+  "tactic_of": 280,
+  "tactic_right": 98,
+  "technique_of": 279,
+  "technique_right": 64
+ },
+ "Yamato": {
+  "files": 16,
+  "events": 279,
+  "flagged_low": 11,
+  "flagged_medium": 10,
+  "flagged_high": 7,
+  "cases": 12
+ },
+ "DeepBlueCLI": {
+  "files": 25,
+  "events": 29732,
+  "flagged_low": 24,
+  "flagged_medium": 23,
+  "flagged_high": 21,
+  "cases": 93
+ },
+ "Parser samples": {
+  "files": 36,
+  "events": 100424,
+  "flagged_low": 14,
+  "flagged_medium": 11,
+  "flagged_high": 4,
+  "cases": 35,
+  "unread": 1
+ }
+}

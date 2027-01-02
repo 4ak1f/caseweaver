@@ -1,6 +1,6 @@
 # CaseWeaver
 
-**Status:** v0.5.0, in active development.
+**Status:** v0.6.0, in active development.
 
 **[Try the sample online](https://caseweaver-coral.vercel.app).** It holds the sample intrusion only; install CaseWeaver to open your own logs.
 
@@ -54,8 +54,9 @@ Sysmon gives the richest picture of processes. Security and PowerShell logs also
 ## What it does
 
 - Reads EVTX, event XML and JSON (lines, arrays, Winlogbeat and Elastic records), also zipped or gzipped.
-- Runs about 2,800 Windows detection rules from [SigmaHQ](https://github.com/SigmaHQ/sigma) with its own
-  rule evaluator. A rule that needs an unsupported feature is left out, never half-applied.
+- Runs about 2,900 Windows detection rules from [SigmaHQ](https://github.com/SigmaHQ/sigma) and Yamato
+  Security's [Hayabusa rules](https://github.com/Yamato-Security/hayabusa-rules) with its own rule evaluator. A
+  rule that needs an unsupported feature is left out, never half-applied.
 - Groups findings into one case for each process tree, ranked by how severe and how varied they are.
 - Draws a case as a loom: one thread for each process, a knot wherever a rule fired, and the ATT&CK stages
   punched underneath. Replay it, or drag across it to move through time.
@@ -63,37 +64,26 @@ Sysmon gives the richest picture of processes. Security and PowerShell logs also
 
 ## Measured results
 
-Run on 1 January 2027 with `scripts/evaluate.py`, on public attack recordings, counting rules of medium
-severity and up.
+Run on 3 January 2027 on public attack recordings, counting rules of medium severity and up. Full tables,
+method and limits are in [docs/RESULTS.md](docs/RESULTS.md).
+
+![Recordings flagged by CaseWeaver 0.5, CaseWeaver 0.6 and Zircolite](docs/detection.png)
 
 | Data | Recordings with a finding | Finding with the correct ATT&CK label |
 |---|---|---|
-| [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES), 278 files | 202 (73%) | 119 of 261 tactics (46%) |
-| [Security-Datasets](https://github.com/OTRF/Security-Datasets) Windows atomic, 108 files | 99 (92%) | 60 of 108 techniques (56%) |
+| [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES), 278 files | 217 (78%) | 120 of 261 tactics (46%) |
+| [Security-Datasets](https://github.com/OTRF/Security-Datasets) Windows atomic, 108 files | 102 (94%) | 63 of 108 techniques (58%) |
+| [EVTX-to-MITRE-Attack](https://github.com/mdecrevoisier/EVTX-to-MITRE-Attack), 293 files | 162 (55%) | 71 of 279 techniques (25%) |
 
-Version 0.1.0, with five hand-written rules, flagged 26 of the 278 files.
-
-Read these with care:
-
-- **This table does not measure false positives.** That is measured separately, below. The second
-  column counts any finding, right or wrong.
-- The sets are not unseen. SigmaHQ rule authors test against public samples like these.
-- I fixed several bugs after looking at misses in these sets.
-
-Four more public collections, a before and after, and a file-by-file comparison with Zircolite are in
-[docs/RESULTS.md](docs/RESULTS.md).
+- The sets are not unseen: rule authors test against public recordings like these. Expect less on a new attack.
+- Zircolite, a command-line tool with the same kind of rules, is about twice as fast.
+- False alarms on 6.6 million events from clean Windows machines: 0 critical and 1,322 high findings, which is
+  2.0 for every 10,000 events. One Windows Server image produced 1,041 of them.
 
 ## Tested on
 
-2,812 public log files holding 1.1 million events, each in its own process: 2,660 read, 152 refused with a
-reason, no crash or hang.
-
-False alarms, on 6.6 million events from clean Windows machines
-([evtx-baseline](https://github.com/NextronSystems/evtx-baseline)): 0 critical and 1,239 high findings, which
-is 1.9 high findings for every 10,000 events. One Windows Server image produced 1,032 of them.
-
-The method, what it turned up and every source are in
-[docs/ROBUSTNESS.md](docs/ROBUSTNESS.md).
+2,812 public log files holding 1.1 million events, each in its own process (version 0.5.0): 2,660 read, 152
+refused with a reason, no crash or hang. The method and sources are in [docs/ROBUSTNESS.md](docs/ROBUSTNESS.md).
 
 ## Limitations
 
@@ -110,7 +100,7 @@ The method, what it turned up and every source are in
 pip install -e ".[dev]"
 ruff check . && mypy && pytest
 cd web && npm ci && npm run build      # the built page is committed under src/caseweaver/static
-python scripts/build_rules.py ../sigma # refresh the packed rules
+python scripts/build_rules.py ../sigma ../hayabusa-rules   # refresh the packed rules
 ```
 
 Code is MIT licensed. The detection rules are under the Detection Rule License 1.1; see

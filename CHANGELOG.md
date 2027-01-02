@@ -2,6 +2,7 @@
 
 ## 0.6.0
 
+- Three real attack recordings from OTRF Security-Datasets to load or download, in the app and online.
 - Adds Yamato Security's own Hayabusa rules (medium and up), without four that were noisy on clean machines.
 - Fixed: a filter for a missing field also matched an empty one, which could hide a finding.
 - Fixed: rules that name no particular log were loaded but never run.

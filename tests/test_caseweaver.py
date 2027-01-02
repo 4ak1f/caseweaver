@@ -182,3 +182,18 @@ def test_a_rule_that_names_no_log_is_tried_on_every_log():
     # Sigma's "Mimikatz Use" is written for any Windows log. It was loaded but never tried.
     seen = Event(1, 7, "2026-01-01 00:00:00", "pc", "Some Product/Operational", {"Data": "sekurlsa::logonpasswords"})
     assert "Mimikatz Use" in {f.rule.title for f in bundled().match([seen])}
+
+
+@pytest.mark.parametrize("public", [False, True])
+def test_real_recordings_can_be_loaded_and_downloaded(tmp_path: Path, public: bool):
+    client = TestClient(create_app(tmp_path / "data", public=public), base_url="http://testserver")
+    offered = client.get("/api/samples").json()
+    assert len(offered) >= 4 and all(s["source"].startswith("http") for s in offered if s["real"])
+    for sample in offered:
+        loaded = client.post(f"/api/samples/{sample['id']}")
+        assert loaded.status_code == 200 and loaded.json()["cases"] >= 1, sample["id"]
+        download = client.get(f"/api/samples/{sample['id']}/file")
+        assert "attachment" in download.headers["content-disposition"]
+        assert len(load(download.content)) == loaded.json()["events"]
+    assert client.get("/api/samples/..%2Fdemo.xml/file").status_code == 404
+    assert client.post("/api/samples/nothing").status_code == 404

@@ -25,6 +25,14 @@ MAX_BYTES = 100 * 1024 * 1024
 LOCAL = {"127.0.0.1", "localhost", "::1", "testserver"}
 STATIC = Path(__file__).parent / "static"
 DEMO = Path(__file__).parent / "data" / "demo.xml"
+RECORDINGS = "https://github.com/OTRF/Security-Datasets"
+# id: (title, file, where it comes from, whether it was recorded from a real attack run)
+SAMPLES = {
+    "mshta-hta": ("An HTML application that runs PowerShell", "samples/mshta-hta.json.gz", RECORDINGS, True),
+    "lsass-comsvcs": ("Stealing passwords from memory", "samples/lsass-comsvcs.json.gz", RECORDINGS, True),
+    "sam-esentutl": ("Copying the password database", "samples/sam-esentutl.json.gz", RECORDINGS, True),
+    "sample-intrusion": ("A whole intrusion, written for this demo", "demo.xml", "", False),
+}
 
 
 Text = Annotated[str, AfterValidator(sound)]
@@ -75,7 +83,7 @@ def create_app(db: Path | str, public: bool = False) -> FastAPI:
         fresh = public and not re.fullmatch("[0-9a-f]{32}", visitor)
         if public and request.url.path.startswith("/api/"):
             if request.url.path == "/api/imports":
-                return JSONResponse({"detail": "This online copy only shows the sample. "
+                return JSONResponse({"detail": "This online copy only opens its own sample logs. "
                                      "Install CaseWeaver to open your own logs; they stay on your computer."}, 403)
             visitor = uuid.uuid4().hex if fresh else visitor
             path = folder / f"{visitor}.db"
@@ -135,6 +143,27 @@ def create_app(db: Path | str, public: bool = False) -> FastAPI:
         if len(raw) > MAX_BYTES:
             raise HTTPException(413, "file is larger than 100 MB; export a shorter period")
         return analyse(sound(file.filename or "upload"), raw)
+
+    def sample(sample_id: str) -> tuple[str, bytes]:
+        if sample_id not in SAMPLES:
+            raise HTTPException(404, "no such sample")
+        path = DEMO.parent / SAMPLES[sample_id][1]
+        return path.name.replace("demo", "sample-intrusion"), path.read_bytes()
+
+    @app.get("/api/samples")
+    def samples() -> list[dict[str, Any]]:
+        return [{"id": key, "title": title, "source": source, "real": real}
+                for key, (title, _, source, real) in SAMPLES.items()]
+
+    @app.post("/api/samples/{sample_id}")
+    def load_sample(sample_id: str) -> dict[str, Any]:
+        return analyse(*sample(sample_id))
+
+    @app.get("/api/samples/{sample_id}/file")
+    def download_sample(sample_id: str) -> Response:
+        name, raw = sample(sample_id)
+        return Response(raw, media_type="application/octet-stream",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     @app.post("/api/demo")
     def demo() -> dict[str, Any]:

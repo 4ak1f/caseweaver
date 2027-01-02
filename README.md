@@ -2,7 +2,9 @@
 
 **Status:** v0.6.0, in active development.
 
-**[Try the sample online](https://caseweaver-coral.vercel.app).** It holds the sample intrusion only; install CaseWeaver to open your own logs.
+**[Try it online](https://caseweaver-coral.vercel.app).** Open "Sample logs" for three real attack recordings
+([OTRF Security-Datasets](src/caseweaver/data/samples/NOTICE.md), MIT) and one made-up intrusion; each can be
+downloaded and opened in your own copy. Install CaseWeaver to open your own logs.
 
 Drop in a Windows event log and CaseWeaver turns it into cases you can replay: which process started which,
 what each one did that a detection rule objects to, and how far along the attack got. It runs on your own

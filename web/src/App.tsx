@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { call, HOSTED, STATUS, type Case, type Mute, type Summary } from "./api";
 import { CaseView } from "./CaseView";
 import { Cloth } from "./Cloth";
+import { Samples } from "./Samples";
 
 export function App() {
   const [cases, setCases] = useState<Summary[] | null>(null);
@@ -51,7 +52,7 @@ export function App() {
   }, [theme]);
 
   async function upload(files: File[]) {
-    if (HOSTED) { setProblem("This online copy only shows the sample. Install CaseWeaver to open your own logs."); return; }
+    if (HOSTED) { setProblem("This online copy only opens its own sample logs. Install CaseWeaver to open your own logs."); return; }
     setProblem("");
     const failed: string[] = [];
     for (const file of files) {
@@ -103,6 +104,12 @@ export function App() {
                 </li>
               ))}
             </ul>
+          </details>
+        )}
+        {!empty && (
+          <details className="library">
+            <summary>Sample logs</summary>
+            <Samples run={run} />
           </details>
         )}
         <button className="text" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "Light" : "Dark"} theme</button>
@@ -161,6 +168,8 @@ export function App() {
                 {!HOSTED && <small>EVTX, event XML or JSON lines. Nothing leaves this computer.</small>}
               </div>
             </div>
+            <h3>Or weave a recorded attack</h3>
+            <Samples run={run} />
           </section>
         ) : (
           current && <CaseView key={current.id} case={current} run={run} />
